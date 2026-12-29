@@ -1,0 +1,11 @@
+[package]
+name = "dev-server"
+description = "Puente HTTP local para desarrollar y probar la interfaz en un navegador. No forma parte de la aplicación."
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+finance-core = { path = "../finance-core" }
+serde_json = "1"
+tiny_http = "0.12"

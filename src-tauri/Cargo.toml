@@ -1,0 +1,18 @@
+[package]
+name = "finance-desk"
+description = "Finanzas personales y suscripciones, sin conexión"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+finance-core = { path = "../crates/finance-core" }
+serde_json = "1"
+tauri = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"

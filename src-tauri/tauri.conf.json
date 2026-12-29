@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Finance Desk",
+  "version": "1.0.0",
+  "identifier": "app.financedesk.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Finance Desk",
+        "width": 1320,
+        "height": 860,
+        "minWidth": 760,
+        "minHeight": 560,
+        "center": true,
+        "backgroundColor": "#0c1320"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "category": "Finance",
+    "shortDescription": "Finanzas personales y suscripciones",
+    "longDescription": "Finance Desk administra cuentas, movimientos, presupuestos, ahorros y suscripciones. Todos los datos permanecen en tu equipo.",
+    "copyright": "Finance Desk",
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": { "installMode": "currentUser", "languages": ["Spanish", "English"], "displayLanguageSelector": false }
+    }
+  }
+}

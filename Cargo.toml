@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/finance-core", "crates/dev-server", "src-tauri"]
+default-members = ["crates/finance-core"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "unwind"
