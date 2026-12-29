@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:core": "cargo test -p finance-core",
-    "test:e2e": "playwright test",
+    "test:e2e": "cargo build -p dev-server && playwright test",
     "dev:browser": "cargo run -p dev-server",
     "tauri": "tauri"
   },

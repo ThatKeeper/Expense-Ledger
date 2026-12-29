@@ -61,7 +61,7 @@ function DueRow({ s }: { s: Subscription }) {
         <span className="block text-[13px] text-soft">{f.date(s.next_due_date)}, {relativeDay(s.next_due_date)}{s.pending_cycles > 1 && `, ${s.pending_cycles} pendientes`}</span>
       </button>
       <span className="num font-medium whitespace-nowrap">{f.money(s.price_minor, s.currency)}</span>
-      <Button small icon={Check} aria-label={`Registrar pago de ${s.name}`} onClick={() => a.pay(s)}>Pagar</Button>
+      <Button small icon={Check} aria-label={`Pagar ${s.name}`} onClick={() => a.pay(s)}>Pagar</Button>
     </li>
   );
 }
@@ -81,7 +81,7 @@ function Summary() {
               <div><dt className="text-soft">Coste mensual estimado</dt><dd className="num text-[28px] leading-tight font-semibold tracking-[-0.02em]">{f.money(d.monthly.minor)}</dd><dd className="num mt-1 text-soft">{f.money(d.annual.minor)} al año</dd></div>
               <div><dt className="text-soft">Activas</dt><dd className="num text-xl font-semibold">{d.active_count}</dd>{d.paused_count > 0 && <dd className="text-[13px] text-soft">{plural(d.paused_count, "en pausa", "en pausa")}</dd>}</div>
               <div><dt className="text-soft">Pagos pendientes</dt><dd className={`num text-xl font-semibold ${d.pending_count ? "text-neg" : ""}`}>{d.pending_count}</dd><dd className="text-[13px] text-soft">{d.expired.length ? plural(d.expired.length, "suscripción vencida", "suscripciones vencidas") : "Al día"}</dd></div>
-              <div><dt className="text-soft">Pagado en {label}</dt><dd className="num text-xl font-semibold">{f.money(d.paid.minor)}</dd><dd className="num text-[13px] text-soft">{diff === 0 ? "Igual que en el periodo anterior" : `${f.money(Math.abs(diff))} ${diff > 0 ? "más" : "menos"} que en el periodo anterior`}</dd></div>
+              <div><dt className="text-soft">Pagado en {label.toLowerCase()}</dt><dd className="num text-xl font-semibold">{f.money(d.paid.minor)}</dd><dd className="num text-[13px] text-soft">{diff === 0 ? "Igual que en el periodo anterior" : `${f.money(Math.abs(diff))} ${diff > 0 ? "más" : "menos"} que en el periodo anterior`}</dd></div>
             </dl>
             <MissingRates total={d.monthly} />
           </section>

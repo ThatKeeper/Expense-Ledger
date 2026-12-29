@@ -101,6 +101,15 @@
     color: var(--ink);
   }
   textarea.control { height: auto; padding: 8px 10px; resize: vertical; }
+  select.control {
+    appearance: none;
+    padding-right: 30px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--soft) 50%), linear-gradient(135deg, var(--soft) 50%, transparent 50%);
+    background-position: right 15px center, right 11px center;
+    background-size: 4px 4px;
+    background-repeat: no-repeat;
+    text-overflow: ellipsis;
+  }
   .control::placeholder { color: var(--faint); }
   .control:hover { border-color: var(--faint); }
   .control[aria-invalid="true"] { border-color: var(--neg); }
@@ -110,6 +119,8 @@
   .data-table th { text-align: left; font-weight: 500; font-size: 13px; color: var(--soft); padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   .data-table td { padding: var(--cell, 10px) 12px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
   .data-table tr:last-child td { border-bottom: 0; }
+  .data-table :is(th, td):first-child { padding-left: 16px; }
+  .data-table :is(th, td):last-child { padding-right: 16px; }
   [data-compact="true"] { --cell: 5px; }
 }
 

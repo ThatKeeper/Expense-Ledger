@@ -1,0 +1,65 @@
+name: Windows
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruebas-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+  instalador:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:core
+      - run: npx tauri build --bundles nsis
+      - name: Instalar, abrir y comprobar que se crea la base de datos
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem target/release/bundle/nsis/*-setup.exe
+          Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Finance Desk" -Filter *.exe | Where-Object Name -ne 'uninstall.exe' | Select-Object -First 1
+          $db = "$env:APPDATA/app.financedesk.desktop"
+          foreach ($i in 1..2) {
+            $p = Start-Process $exe.FullName -PassThru
+            Start-Sleep 15
+            if ($p.HasExited) { throw "La aplicación se cerró con código $($p.ExitCode)" }
+            $p.Refresh()
+            "Arranque ${i}: ventana '$($p.MainWindowTitle)'"
+            if ($i -eq 2) {
+              Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+              $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+              $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+              [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+              $bmp.Save("$pwd/captura.png")
+            }
+            Stop-Process $p
+            Start-Sleep 2
+          }
+          Get-ChildItem $db -Recurse -File -Filter *.db | Select-Object FullName, Length
+          if (-not (Get-ChildItem $db -Recurse -File -Filter *.db)) { throw 'No se creó la base de datos' }
+          Start-Process "$env:LOCALAPPDATA/Finance Desk/uninstall.exe" -ArgumentList '/S' -Wait
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: finance-desk-windows
+          path: |
+            target/release/bundle/nsis/*-setup.exe
+            captura.png

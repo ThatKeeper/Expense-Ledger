@@ -1,5 +1,5 @@
 //! Cálculos agregados del panel. Todo sale de los registros de la base de datos.
-use crate::{accounts, budgets, calendar, db, error::{AppError, Result}, money::{Acc, Converter, Total}, schedule, subscriptions::field, transactions, validate as v};
+use crate::{accounts, budgets, calendar, db, error::{AppError, Result}, money::{share, Acc, Converter, Total}, schedule, subscriptions::field, transactions, validate as v};
 use chrono::{Datelike, NaiveDate};
 use rusqlite::Connection;
 use serde_json::{json, Value};
@@ -56,7 +56,7 @@ pub fn by_category(conn: &Connection, conv: &Converter, kind: &str, from: NaiveD
     }).collect();
     let sum: i64 = out.iter().map(|c| c["minor"].as_i64().unwrap_or(0)).sum();
     for c in &mut out {
-        c["percent"] = json!(if sum > 0 { (c["minor"].as_i64().unwrap_or(0) as i128 * 1000 / sum as i128) as f64 / 10.0 } else { 0.0 });
+        c["percent"] = json!(share(c["minor"].as_i64().unwrap_or(0), sum));
     }
     out.sort_by_key(|c| -c["minor"].as_i64().unwrap_or(0));
     Ok(out)

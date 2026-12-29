@@ -1,5 +1,5 @@
 //! Informes. Un modelo único (indicadores, serie y tablas) alimenta pantalla, CSV, JSON y PDF.
-use crate::{budgets, db, error::{AppError, Result}, money::{Acc, Converter, Total}, overview, recurring::frequency_of, settings, subscriptions::{self, field}, validate as v};
+use crate::{budgets, db, error::{AppError, Result}, money::{share, Acc, Converter, Total}, overview, recurring::frequency_of, settings, subscriptions::{self, field}, validate as v};
 use chrono::NaiveDate;
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
@@ -154,7 +154,7 @@ pub fn build(conn: &Connection, r: &Request, today: NaiveDate) -> Result<Report>
         out.sort_by_key(|x| -x.1);
         Table {
             title: title.into(), columns: cols(&["Categoría", "Movimientos", "Importe", "Porcentaje"]),
-            rows: out.into_iter().map(|(n, m, c)| vec![text(n), Cell::Int(c), money(m), Cell::Percent(if total > 0 { (m as i128 * 1000 / total as i128) as f64 / 10.0 } else { 0.0 })]).collect(),
+            rows: out.into_iter().map(|(n, m, c)| vec![text(n), Cell::Int(c), money(m), Cell::Percent(share(m, total))]).collect(),
         }
     };
 
@@ -184,8 +184,7 @@ pub fn build(conn: &Connection, r: &Request, today: NaiveDate) -> Result<Report>
             } else {
                 rep.title = match r.kind.as_str() { "monthly_summary" => "Resumen mensual", "annual_summary" => "Resumen anual", _ => "Ingresos frente a gastos" }.into();
                 let n = overview::net(&inc, &exp);
-                let rate = if inc.minor > 0 { (n.minor as i128 * 1000 / inc.minor as i128) as f64 / 10.0 } else { 0.0 };
-                rep.kpis = vec![kpi("Ingresos", money(inc.minor)), kpi("Gastos", money(exp.minor)), kpi("Diferencia", money(n.minor)), kpi("Ahorro sobre ingresos", Cell::Percent(rate))];
+                rep.kpis = vec![kpi("Ingresos", money(inc.minor)), kpi("Gastos", money(exp.minor)), kpi("Diferencia", money(n.minor)), kpi("Ahorro sobre ingresos", Cell::Percent(share(n.minor, inc.minor)))];
                 rep.series = Some(Series {
                     shape: "bars", keys: vec![Key { label: "Ingresos".into(), tone: "income" }, Key { label: "Gastos".into(), tone: "expense" }],
                     labels: points.iter().map(|p| p.0.clone()).collect(), values: points.iter().map(|p| vec![p.1, p.2]).collect(),

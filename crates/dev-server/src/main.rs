@@ -33,7 +33,8 @@ fn run(app: &mut App, cmd: &str, args: Value) -> Result<Value, AppError> {
 fn main() {
     let dir = std::env::var_os("FINANCE_DESK_DATA").map_or_else(|| PathBuf::from(".dev-data"), PathBuf::from);
     let mut app = App::open(&dir).expect("abrir la base de datos");
-    let server = Server::http("127.0.0.1:4180").expect("puerto 4180 libre");
+    let port = std::env::var("FINANCE_DESK_PORT").unwrap_or_else(|_| "4180".into());
+    let server = Server::http(format!("127.0.0.1:{port}")).expect("puerto libre");
     println!("Datos en {}", dir.display());
     for mut req in server.incoming_requests() {
         let mut body = String::new();

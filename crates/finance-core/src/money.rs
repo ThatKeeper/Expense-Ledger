@@ -6,6 +6,15 @@ use rust_decimal::{prelude::ToPrimitive, Decimal, RoundingStrategy};
 use serde::Serialize;
 use std::collections::{BTreeSet, HashMap};
 
+/// Porcentaje de `part` sobre `whole` con un decimal, redondeado al más cercano.
+pub fn share(part: i64, whole: i64) -> f64 {
+    if whole <= 0 {
+        return 0.0;
+    }
+    let (n, d) = (part as i128 * 1000, whole as i128);
+    ((2 * n + d).div_euclid(2 * d)) as f64 / 10.0
+}
+
 /// Un paso de conversión: multiplicar por la tasa o dividir entre ella.
 #[derive(Clone, Copy)]
 struct Step {
@@ -167,4 +176,17 @@ pub fn parse_minor(s: &str, decimals: u32) -> Option<i64> {
     let v: Decimal = s.trim().parse().ok()?;
     let scaled = v.checked_mul(Decimal::from(10i64.pow(decimals)))?;
     (scaled.fract().is_zero()).then(|| scaled.to_i64()).flatten()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::share;
+    #[test]
+    fn share_rounds_to_nearest_tenth() {
+        assert_eq!(share(215_000, 2_737_750), 7.9);
+        assert_eq!(share(1, 3), 33.3);
+        assert_eq!(share(2, 3), 66.7);
+        assert_eq!(share(-1, 3), -33.3);
+        assert_eq!(share(5, 0), 0.0);
+    }
 }

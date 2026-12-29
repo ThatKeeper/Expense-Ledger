@@ -47,7 +47,7 @@ export default function BudgetsPage() {
       ) : (
         <ul className="panel divide-y divide-line">
           {list.map((b) => (
-            <li key={b.id} className="grid grid-cols-[minmax(180px,1fr)_2fr_auto] items-center gap-x-6 gap-y-3 px-4 py-4 max-[820px]:grid-cols-[1fr_auto]">
+            <li key={b.id} className="grid grid-cols-[minmax(180px,1fr)_2fr_180px] items-center gap-x-6 gap-y-3 px-4 py-4 max-[820px]:grid-cols-[1fr_auto]">
               <div className="flex min-w-0 items-center gap-3">
                 <Glyph icon={b.category_icon} color={b.category_color} size={36} />
                 <div className="min-w-0"><p className="truncate font-medium">{b.category_name}</p><p className="num text-[13px] text-soft">{b.period === "custom" ? "" : `${PERIOD[b.period]}, `}{f.date(b.window_from)} a {f.date(b.window_to)}</p></div>

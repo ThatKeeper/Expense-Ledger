@@ -214,3 +214,17 @@ fn calendar_and_notifications_reflect_state() {
     let c = t.ok("calendar", json!({ "from": "2026-03-01", "to": "2026-03-16" }));
     assert_eq!((c.as_array().unwrap().len(), c[0]["kind"].as_str()), (1, Some("payment")));
 }
+
+#[test]
+fn payments_list_is_limited_to_the_requested_period() {
+    let mut t = T::new();
+    let a = t.account("Banco", "DOP", 100_000);
+    let s = t.sub(&a, 1_000, "DOP", "monthly", "2026-01-10", "2026-01-10");
+    for due in ["2026-01-10", "2026-02-10", "2026-03-10"] {
+        t.pay(&s, due);
+    }
+    let feb = t.ok("payments_list", json!({ "from": "2026-02-01", "to": "2026-02-28" }));
+    assert_eq!(feb.as_array().unwrap().len(), 1);
+    assert_eq!(feb[0]["due_date"], "2026-02-10");
+    t.err("payments_list", json!({ "from": "2026-03-01", "to": "2026-02-01" }));
+}

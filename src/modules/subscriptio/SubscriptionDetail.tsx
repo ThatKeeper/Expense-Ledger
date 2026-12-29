@@ -23,7 +23,7 @@ export function SubscriptionDetail({ id, onClose }: { id: string; onClose: () =>
         <div className="mr-auto flex flex-wrap gap-1">
           {s.status === "active" && <Button variant="ghost" icon={Pause} onClick={() => void a.pause(s)}>Pausar</Button>}
           {s.status !== "active" && <Button variant="ghost" icon={Play} onClick={() => void a.resume(s)}>Reactivar</Button>}
-          {s.status !== "cancelled" && <Button variant="ghost" icon={Ban} onClick={() => a.cancel(s)}>Cancelar</Button>}
+          {s.status !== "cancelled" && <Button variant="ghost" icon={Ban} onClick={() => a.cancel(s)}>Cancelar suscripción</Button>}
           {s.payment_count === 0 && <Button variant="ghost" icon={Trash2} onClick={() => a.remove(s)}>Eliminar</Button>}
         </div>
         <Button icon={Pencil} onClick={() => open({ kind: "subscription", value: s })}>Editar</Button>

@@ -34,7 +34,7 @@ export function DueStrip({ items }: { items: CalendarItem[] }) {
     <div className="flex gap-4 overflow-x-auto pb-1">
       {late.length > 0 && (
         <div className="flex shrink-0 flex-col justify-between border-r border-line pr-4">
-          <div className="flex max-w-40 flex-wrap content-end gap-1" style={{ minHeight: 60 }}>{late.slice(0, 8).map(mark)}</div>
+          <div className="flex max-w-40 flex-wrap content-end gap-1" style={{ minHeight: 34 }}>{late.slice(0, 8).map(mark)}</div>
           <span className="mt-2 text-xs font-medium text-neg">{late.length === 1 ? "1 vencido" : `${late.length} vencidos`}</span>
         </div>
       )}
@@ -45,7 +45,7 @@ export function DueStrip({ items }: { items: CalendarItem[] }) {
           const weekend = [0, 6].includes(weekday(d));
           return (
             <li key={d} className="flex flex-col items-center">
-              <div className="flex flex-1 flex-col items-center justify-end gap-1" style={{ minHeight: 60 }}>{list.slice(0, 3).map(mark)}{list.length > 3 && <span className="text-xs text-soft">+{list.length - 3}</span>}</div>
+              <div className="flex flex-1 flex-col items-center justify-end gap-1" style={{ minHeight: 34 }}>{list.slice(0, 3).map(mark)}{list.length > 3 && <span className="text-xs text-soft">+{list.length - 3}</span>}</div>
               <span className={cx("mt-2 h-1 w-full", n === 0 ? "rounded-l bg-info" : list.length ? "bg-faint" : "bg-raised")} aria-hidden />
               <span className={cx("num mt-1 text-xs", n === 0 ? "font-semibold text-info" : list.length ? "text-ink" : weekend ? "text-faint/70" : "text-faint")}>{Number(d.slice(8))}</span>
               <span className="h-4 text-[11px] text-soft">{n === 0 ? "hoy" : first ? shortMonth(d) : ""}</span>

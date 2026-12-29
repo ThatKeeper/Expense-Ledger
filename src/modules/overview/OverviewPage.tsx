@@ -115,7 +115,7 @@ function Dashboard({ d }: { d: Overview }) {
         <dl className="col-span-full grid grid-cols-3 divide-x divide-line border-t border-line max-[640px]:grid-cols-1 max-[640px]:divide-x-0 max-[640px]:divide-y">
           {([["Ingresos", c.income, p.income, true, "text-pos"], ["Gastos", c.expense, p.expense, false, "text-neg"], ["Diferencia", c.net, p.net, true, c.net.minor < 0 ? "text-neg" : "text-ink"]] as const).map(([name, now, before, up, tone]) => (
             <div key={name} className="px-5 py-3.5">
-              <dt className="text-soft">{name} <span className="text-faint">en {label}</span></dt>
+              <dt className="text-soft">{name} <span className="text-faint">en {label.toLowerCase()}</span></dt>
               <dd className={cx("num text-xl font-semibold", tone)}>{f.money(now.minor)}</dd>
               <dd><Delta now={now} before={before} goodUp={up} /></dd>
               <MissingRates total={now} />
