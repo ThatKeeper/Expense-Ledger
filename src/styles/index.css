@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "@fontsource-variable/figtree";
+
+@custom-variant light (&:where([data-theme="light"] *));
+
+@theme inline {
+  --font-sans: "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-side: var(--side);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-faint: var(--faint);
+  --color-pos: var(--pos);
+  --color-neg: var(--neg);
+  --color-info: var(--info);
+  --color-warn: var(--warn);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0c1320;
+  --side: #0f1828;
+  --surface: #121d2f;
+  --raised: #1a2840;
+  --line: #22314a;
+  --ink: #e7ecf4;
+  --soft: #a3b0c4;
+  --faint: #8291a9;
+  --pos: #46c487;
+  --neg: #f07a7a;
+  --info: #5a9bf6;
+  --warn: #e3ab46;
+  --accent: #3478dd;
+  --on-accent: #ffffff;
+  --bar-pos: #2fa56c;
+  --bar-neg: #d65f63;
+}
+[data-theme="charcoal"] {
+  --bg: #15171a;
+  --side: #1a1c20;
+  --surface: #1d2024;
+  --raised: #282c32;
+  --line: #32373e;
+  --ink: #eceef1;
+  --soft: #aeb4bd;
+  --faint: #8f97a3;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2f5f9;
+  --side: #e8edf4;
+  --surface: #ffffff;
+  --raised: #e9eef5;
+  --line: #d3dbe6;
+  --ink: #152033;
+  --soft: #4a5a72;
+  --faint: #5f6e85;
+  --pos: #147a49;
+  --neg: #bf3338;
+  --info: #1f62c4;
+  --warn: #8d5d00;
+  --accent: #2466c8;
+  --bar-pos: #23905a;
+  --bar-neg: #cf4a4f;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    overflow: hidden;
+    user-select: none;
+  }
+  button, [role="button"], select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+  input, textarea, .selectable { user-select: text; }
+  h1, h2, h3 { text-wrap: balance; }
+  * { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  dialog::backdrop { background: rgb(4 8 15 / 0.62); }
+}
+
+@layer components {
+  .num { font-variant-numeric: tabular-nums; }
+  .control {
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  textarea.control { height: auto; padding: 8px 10px; resize: vertical; }
+  .control::placeholder { color: var(--faint); }
+  .control:hover { border-color: var(--faint); }
+  .control[aria-invalid="true"] { border-color: var(--neg); }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  .row-hover:hover { background: color-mix(in srgb, var(--raised) 55%, transparent); }
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th { text-align: left; font-weight: 500; font-size: 13px; color: var(--soft); padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .data-table td { padding: var(--cell, 10px) 12px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+  .data-table tr:last-child td { border-bottom: 0; }
+  [data-compact="true"] { --cell: 5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

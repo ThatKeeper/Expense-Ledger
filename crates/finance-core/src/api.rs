@@ -190,6 +190,10 @@ fn read(c: &Connection, data_dir: &Path, cmd: &str, args: &Value, today: NaiveDa
                 let (f, t) = arg::<Range>(a())?.dates()?;
                 subscriptions::dashboard(c, f, t, today)?
             }
+            "payments_list" => {
+                let (f, t) = arg::<Range>(a())?.dates()?;
+                list(subscriptions::payments(c, f, t))?
+            }
             "budgets_list" => {
                 #[derive(Deserialize)]
                 #[serde(deny_unknown_fields)]
