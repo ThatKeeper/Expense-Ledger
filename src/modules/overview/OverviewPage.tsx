@@ -89,6 +89,7 @@ function Dashboard({ d }: { d: Overview }) {
         <div className="flex flex-col p-5">
           <h2 className="text-soft">Balance total</h2>
           <p className={cx("num text-[34px] leading-tight font-semibold tracking-[-0.025em]", d.balance.total.minor < 0 ? "text-neg" : "text-ink")}>{f.money(d.balance.total.minor)}</p>
+          {d.balance.secondary && d.balance.secondary.total.missing.length === 0 && <p className="num text-soft">≈ {f.money(d.balance.secondary.total.minor, d.balance.secondary.currency)}</p>}
           <MissingRates total={d.balance.total} />
           {d.balance.by_currency.length > 1 && <p className="num mt-1 text-[13px] text-soft">{d.balance.by_currency.map((b) => f.money(b.minor, b.currency)).join(" + ")}</p>}
           <ul className="mt-4 space-y-0.5 border-t border-line pt-3">

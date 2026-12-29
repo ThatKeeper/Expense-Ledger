@@ -28,7 +28,7 @@ pub fn list(conn: &Connection, today: NaiveDate) -> Result<Vec<Value>> {
     Ok(rows)
 }
 
-/// Total en la moneda principal más el desglose por moneda original.
+/// Total en la moneda principal y en la secundaria, más el desglose por moneda original.
 pub fn totals(conn: &Connection, conv: &Converter, today: NaiveDate) -> Result<Value> {
     let by_currency = db::rows(
         conn,
@@ -39,11 +39,17 @@ pub fn totals(conn: &Connection, conv: &Converter, today: NaiveDate) -> Result<V
          GROUP BY currency ORDER BY currency",
         [today.to_string()],
     )?;
-    let mut acc = Acc::default();
-    for r in &by_currency {
-        conv.add(&mut acc, r["minor"].as_i64().unwrap_or(0), r["currency"].as_str().unwrap_or(""), &conv.primary, today);
-    }
-    Ok(json!({ "total": conv.total(&acc, &conv.primary), "by_currency": by_currency }))
+    // Cada total parte de los saldos originales: convertir el ya redondeado acumularía error.
+    let total_in = |to: &str| {
+        let mut acc = Acc::default();
+        for r in &by_currency {
+            conv.add(&mut acc, r["minor"].as_i64().unwrap_or(0), r["currency"].as_str().unwrap_or(""), to, today);
+        }
+        conv.total(&acc, to)
+    };
+    let secondary = crate::settings::load(conn)?.secondary_currency.filter(|c| *c != conv.primary);
+    let secondary = secondary.map(|c| json!({ "currency": c, "total": total_in(&c) }));
+    Ok(json!({ "total": total_in(&conv.primary), "secondary": secondary, "by_currency": by_currency }))
 }
 
 pub fn currency_of(conn: &Connection, field: &'static str, id: &str) -> Result<String> {

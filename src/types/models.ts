@@ -19,6 +19,7 @@ export interface NotificationPrefs {
 }
 export interface Settings {
   primary_currency: string;
+  secondary_currency: string | null;
   theme: "midnight" | "charcoal" | "light";
   date_format: "dd/mm/yyyy" | "mm/dd/yyyy" | "yyyy-mm-dd" | "d mmm yyyy";
   number_format: "comma" | "point";
@@ -294,7 +295,7 @@ export interface Overview {
   currency: string;
   previous_from: string;
   previous_to: string;
-  balance: { total: Total; by_currency: { currency: string; minor: number }[] };
+  balance: { total: Total; secondary: { currency: string; total: Total } | null; by_currency: { currency: string; minor: number }[] };
   current: FlowSummary;
   previous: FlowSummary;
   by_category: Slice[];

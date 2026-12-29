@@ -25,6 +25,8 @@ impl Default for NotificationPrefs {
 #[serde(default, deny_unknown_fields)]
 pub struct Settings {
     pub primary_currency: String,
+    /// Segunda moneda en la que se muestra el balance total; `None` la oculta.
+    pub secondary_currency: Option<String>,
     pub theme: String,
     pub date_format: String,
     pub number_format: String,
@@ -41,6 +43,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             primary_currency: "DOP".into(),
+            secondary_currency: Some("USD".into()),
             theme: "midnight".into(),
             date_format: "dd/mm/yyyy".into(),
             number_format: "comma".into(),
@@ -72,6 +75,9 @@ impl Settings {
             return Err(AppError::invalid("days_before", "La antelación máxima es de 60 días"));
         }
         crate::currencies::ensure(conn, "primary_currency", &self.primary_currency)?;
+        if let Some(c) = &self.secondary_currency {
+            crate::currencies::ensure(conn, "secondary_currency", c)?;
+        }
         if let Some(a) = &self.default_account_id {
             crate::accounts::currency_of(conn, "default_account_id", a)?;
         }

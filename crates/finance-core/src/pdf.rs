@@ -118,9 +118,22 @@ fn tone(t: &str) -> &'static str {
     match t { "income" => "0.10 0.55 0.32", "expense" => "0.80 0.27 0.27", _ => "0.16 0.42 0.78" }
 }
 
+/// Los informes identifican cada punto como AAAA-MM-DD, AAAA-MM o AAAA; aquí se hacen legibles.
+fn period_label(s: &str, st: &Settings, short: bool) -> String {
+    const MONTHS: [&str; 12] = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    let month = |m: &str| m.parse::<usize>().ok().and_then(|n| MONTHS.get(n.wrapping_sub(1)));
+    let shape: String = s.chars().map(|c| if c.is_ascii_digit() { '0' } else { c }).collect();
+    match shape.as_str() {
+        "0000-00-00" if short => month(&s[5..7]).map_or(s.into(), |m| format!("{} {m}", s[8..].trim_start_matches('0'))),
+        "0000-00-00" => format_date(s, &st.date_format),
+        "0000-00" => month(&s[5..]).map_or(s.into(), |m| format!("{m} {}", &s[..4])),
+        _ => s.into(),
+    }
+}
+
 pub fn cell_text(c: &Cell, conv: &Converter, st: &Settings) -> String {
     match c {
-        Cell::Text(s) => s.clone(),
+        Cell::Text(s) => period_label(s, st, false),
         Cell::Date(d) => format_date(d, &st.date_format),
         Cell::Int(n) => n.to_string(),
         Cell::Percent(p) => { let s = format!("{p:.1} %"); if st.comma_decimal() { s.replace('.', ",") } else { s } }
@@ -167,7 +180,7 @@ pub fn render(r: &Report, conv: &Converter, st: &Settings, today: &str) -> Resul
         let bottom = d.y - 22.0 - h - 11.0;
         let step = (s.labels.len() as f64 * 46.0 / full).ceil().max(1.0) as usize;
         for (i, l) in s.labels.iter().enumerate().step_by(step) {
-            d.text(M + i as f64 * slot, bottom, 7.5, false, GRAY, l);
+            d.text(M + i as f64 * slot, bottom, 7.5, false, GRAY, &period_label(l, st, true));
         }
         d.y = bottom - 24.0;
     }

@@ -257,3 +257,21 @@ fn overview_compares_with_previous_month_and_builds_balance() {
     let y = t.overview("2026-01-01", "2026-12-31");
     assert_eq!((y["series"]["points"].as_array().unwrap().len(), y["previous_from"].as_str()), (12, Some("2025-01-01")));
 }
+
+#[test]
+fn secondary_currency_total_is_optional_and_reports_missing_rates() {
+    let mut t = T::new();
+    t.account("Banco", "DOP", 600_000);
+    t.account("Dólares", "USD", 10_000);
+    let bal = |t: &mut T| t.ok("overview", json!({ "from": "2026-03-01", "to": "2026-03-31" }))["balance"].clone();
+    // Sin tasa: cada total indica la moneda que no pudo sumar.
+    let b = bal(&mut t);
+    assert_eq!((&b["secondary"]["total"]["minor"], &b["secondary"]["total"]["missing"][0]), (&json!(10_000), &json!("DOP")));
+    t.rate("USD", "DOP", "60", "2026-01-01");
+    let b = bal(&mut t);
+    assert_eq!((&b["total"]["minor"], &b["secondary"]["total"]["minor"]), (&json!(1_200_000), &json!(20_000)));
+    t.err("currency_delete", json!({ "id": "USD" }));
+    t.err("settings_update", json!({ "secondary_currency": "XXX" }));
+    t.ok("settings_update", json!({ "secondary_currency": null }));
+    assert!(bal(&mut t)["secondary"].is_null());
+}

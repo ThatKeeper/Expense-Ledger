@@ -12,6 +12,11 @@ pub fn ensure(conn: &Connection, field: &'static str, code: &str) -> Result<()> 
     Ok(())
 }
 
+fn is_displayed(conn: &Connection, code: &str) -> Result<bool> {
+    let s = settings::load(conn)?;
+    Ok(s.primary_currency == code || s.secondary_currency.as_deref() == Some(code))
+}
+
 pub fn list(conn: &Connection) -> Result<Vec<Value>> {
     db::rows(
         conn,
@@ -54,8 +59,8 @@ pub fn save(conn: &Connection, i: CurrencyInput) -> Result<Value> {
     if i.decimals > 4 {
         return Err(AppError::invalid("decimals", "Se admiten entre 0 y 4 decimales"));
     }
-    if !i.is_active && settings::load(conn)?.primary_currency == code {
-        return Err(AppError::conflict("No se puede desactivar la moneda principal"));
+    if !i.is_active && is_displayed(conn, &code)? {
+        return Err(AppError::conflict("No se puede desactivar la moneda principal ni la secundaria"));
     }
     let used = list(conn)?.iter().any(|c| c["code"] == code.as_str() && c["is_used"] == true && c["decimals"] != i.decimals);
     if used {
@@ -71,8 +76,8 @@ pub fn save(conn: &Connection, i: CurrencyInput) -> Result<Value> {
 }
 
 pub fn delete(conn: &Connection, code: &str) -> Result<Value> {
-    if settings::load(conn)?.primary_currency == code {
-        return Err(AppError::conflict("No se puede eliminar la moneda principal"));
+    if is_displayed(conn, code)? {
+        return Err(AppError::conflict("No se puede eliminar la moneda principal ni la secundaria. Elige otra antes"));
     }
     if list(conn)?.iter().any(|c| c["code"] == code && c["is_used"] == true) {
         return Err(AppError::conflict("La moneda está en uso. Puedes desactivarla para ocultarla de los formularios"));

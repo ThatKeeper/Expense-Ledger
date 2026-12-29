@@ -21,15 +21,18 @@ export function CurrenciesTab({ s }: { s: Settings }) {
   const [form, setForm] = useState<{ kind: "currency"; value?: Currency } | { kind: "rate"; value?: Rate } | null>(null);
   return (
     <div className="space-y-5">
-      <Panel title="Moneda principal">
-        <SelectField className="max-w-sm" label="Totales y equivalencias en" value={s.primary_currency} onValue={(v) => void act("settings_update", { primary_currency: v }, "Moneda principal actualizada")} options={list.filter((c) => c.is_active).map((c) => ({ value: c.code, label: `${c.code}, ${c.name}` }))} hint="Cambiarla no modifica ningún importe registrado" />
+      <Panel title="Moneda principal y secundaria">
+        <div className="grid grid-cols-2 gap-4 max-[640px]:grid-cols-1">
+        <SelectField label="Totales y equivalencias en" value={s.primary_currency} onValue={(v) => void act("settings_update", { primary_currency: v }, "Moneda principal actualizada")} options={list.filter((c) => c.is_active).map((c) => ({ value: c.code, label: `${c.code}, ${c.name}` }))} hint="Cambiarla no modifica ningún importe registrado" />
+        <SelectField label="Mostrar también el balance en" value={s.secondary_currency ?? ""} onValue={(v) => void act("settings_update", { secondary_currency: v || null }, "Moneda secundaria actualizada")} empty="Ninguna" options={list.filter((c) => c.is_active && c.code !== s.primary_currency).map((c) => ({ value: c.code, label: `${c.code}, ${c.name}` }))} />
+        </div>
       </Panel>
       <Panel title="Monedas" action={<Button small icon={Plus} onClick={() => setForm({ kind: "currency" })}>Añadir moneda</Button>} flush>
         <table className="data-table"><thead><tr><th>Código</th><th>Nombre</th><th>Símbolo</th><th>Estado</th><th><span className="sr-only">Acciones</span></th></tr></thead><tbody>
           {list.map((c) => (
-            <tr key={c.code}><td className="font-medium">{c.code}</td><td>{c.name}</td><td>{c.symbol}</td><td>{c.code === s.primary_currency ? <Badge tone="info">Principal</Badge> : c.is_active ? <Badge tone="pos">Activa</Badge> : <Badge>Inactiva</Badge>}</td>
+            <tr key={c.code}><td className="font-medium">{c.code}</td><td>{c.name}</td><td>{c.symbol}</td><td>{c.code === s.primary_currency ? <Badge tone="info">Principal</Badge> : c.code === s.secondary_currency ? <Badge tone="info">Secundaria</Badge> : c.is_active ? <Badge tone="pos">Activa</Badge> : <Badge>Inactiva</Badge>}</td>
               <td className="text-right whitespace-nowrap"><IconButton icon={Pencil} size={15} label={`Editar ${c.code}`} onClick={() => setForm({ kind: "currency", value: c })} />
-                <IconButton icon={Trash2} size={15} label={`Eliminar ${c.code}`} disabled={c.is_used || c.code === s.primary_currency} title={c.is_used ? "En uso" : undefined} onClick={() => confirm({ title: "Eliminar moneda", body: `Se eliminarán ${c.name} y sus tasas de cambio.`, confirm: "Eliminar", danger: true, action: () => run("currency_delete", { id: c.code }, "Moneda eliminada") })} /></td></tr>
+                <IconButton icon={Trash2} size={15} label={`Eliminar ${c.code}`} disabled={c.is_used || c.code === s.primary_currency || c.code === s.secondary_currency} title={c.is_used ? "En uso" : undefined} onClick={() => confirm({ title: "Eliminar moneda", body: `Se eliminarán ${c.name} y sus tasas de cambio.`, confirm: "Eliminar", danger: true, action: () => run("currency_delete", { id: c.code }, "Moneda eliminada") })} /></td></tr>
           ))}
         </tbody></table>
       </Panel>
