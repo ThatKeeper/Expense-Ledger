@@ -33,7 +33,7 @@ export function SubscriptionDetail({ id, onClose }: { id: string; onClose: () =>
       <Query q={q}>{(s) => (
         <>
           <div className="mb-5 flex flex-wrap items-center gap-3">
-            <Glyph icon={s.icon} color={s.color} size={44} />
+            <Glyph icon={s.icon} name={s.name} fallback="repeat" color={s.color} size={44} />
             <div className="min-w-0 flex-1">
               <p className="num text-lg font-semibold">{f.money(s.price_minor, s.currency)} <span className="text-sm font-normal text-soft">{frequencyLabel(s).toLowerCase()}</span></p>
               <p className="flex flex-wrap items-center gap-2 text-soft"><StatusBadge status={s.effective_status} />{s.provider}</p>

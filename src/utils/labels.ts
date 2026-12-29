@@ -9,7 +9,14 @@ export const FREQUENCY_LABEL: Record<Frequency, string> = {
 };
 const UNIT_LABEL: Record<Unit, [string, string]> = { day: ["día", "días"], week: ["semana", "semanas"], month: ["mes", "meses"], year: ["año", "años"] };
 
-export function frequencyLabel(s: { frequency: Frequency; interval_count: number; interval_unit: Unit }): string {
+/** «Días 15 y último del mes» */
+export function payDaysLabel(days: string): string {
+  const all = days.split(",").map((d) => (d === "31" ? "último" : d));
+  if (all.length === 1) return all[0] === "último" ? "Último día del mes" : `Día ${all[0]} de cada mes`;
+  return `Días ${all.slice(0, -1).join(", ")} y ${all.at(-1)} del mes`;
+}
+export function frequencyLabel(s: { frequency: Frequency; interval_count: number; interval_unit: Unit; pay_days?: string | null }): string {
+  if (s.pay_days) return payDaysLabel(s.pay_days);
   if (s.frequency !== "custom") return FREQUENCY_LABEL[s.frequency];
   const [one, many] = UNIT_LABEL[s.interval_unit];
   return s.interval_count === 1 ? `Cada ${one}` : `Cada ${s.interval_count} ${many}`;

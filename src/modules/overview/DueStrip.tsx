@@ -1,6 +1,5 @@
 import { useDialogs } from "@/app/DialogsContext";
-import { cx } from "@/components/ui/basics";
-import { iconFor } from "@/components/ui/icons";
+import { Glyph, cx } from "@/components/ui/basics";
 import { useFormat } from "@/hooks/useFormat";
 import type { CalendarItem } from "@/types/models";
 import { addDays, relativeDay, shortMonth, today, weekday } from "@/utils/dates";
@@ -21,12 +20,11 @@ export function DueStrip({ items }: { items: CalendarItem[] }) {
   const days = Array.from({ length: DAYS }, (_, n) => addDays(now, n));
   const go = (i: CalendarItem) => (i.kind === "subscription" ? open({ kind: "subscription-detail", id: i.ref_id }) : navigate("/transactions?tab=recurring"));
   const mark = (i: CalendarItem, n: number) => {
-    const Icon = iconFor(i.icon ?? "wallet");
     const name = `${i.title}, ${i.amount_minor && i.currency ? f.money(i.amount_minor, i.currency) : ""}, ${relativeDay(i.date)}`;
     return (
       <button key={`${i.ref_id}${i.date}${n}`} type="button" title={name} aria-label={name} onClick={() => go(i)}
-        className="grid size-7 place-items-center rounded-md hover:brightness-125" style={{ color: i.color ?? "var(--soft)", background: `color-mix(in srgb, ${i.color ?? "var(--soft)"} 22%, transparent)` }}>
-        <Icon size={15} aria-hidden />
+        className="rounded-[7px] transition-transform hover:-translate-y-0.5 hover:scale-110">
+        <Glyph icon={i.kind === "recurring" ? "auto" : i.icon} name={i.title} fallback={i.icon ?? "wallet"} color={i.color} size={28} />
       </button>
     );
   };

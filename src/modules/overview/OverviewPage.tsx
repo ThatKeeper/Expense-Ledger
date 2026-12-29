@@ -7,6 +7,7 @@ import { sectionName } from "@/app/sections";
 import { Bars, Legend, Line, Ranking, type ChartKey, type ChartRow } from "@/components/charts/charts";
 import { Button, Empty, Glyph, Meter, PageHeader, Panel, Query, Segmented, cx } from "@/components/ui/basics";
 import { MissingRates } from "@/components/ui/Money";
+import { Count } from "@/components/ui/motion";
 import { useFormat } from "@/hooks/useFormat";
 import { usePeriodLabel } from "@/layouts/PeriodPicker";
 import { TransactionsTable } from "@/modules/expense-ledger/TransactionsTable";
@@ -88,7 +89,7 @@ function Dashboard({ d }: { d: Overview }) {
       <section className="panel grid grid-cols-[minmax(260px,1fr)_2.2fr] max-[1000px]:grid-cols-1" aria-label="Balance">
         <div className="flex flex-col p-5">
           <h2 className="text-soft">Balance total</h2>
-          <p className={cx("num text-[34px] leading-tight font-semibold tracking-[-0.025em]", d.balance.total.minor < 0 ? "text-neg" : "text-ink")}>{f.money(d.balance.total.minor)}</p>
+          <p className={cx("num text-[34px] leading-tight font-semibold tracking-[-0.025em]", d.balance.total.minor < 0 ? "text-neg" : "text-ink")}><Count value={d.balance.total.minor} format={(n) => f.money(n)} /></p>
           {d.balance.secondary && d.balance.secondary.total.missing.length === 0 && <p className="num text-soft">≈ {f.money(d.balance.secondary.total.minor, d.balance.secondary.currency)}</p>}
           <MissingRates total={d.balance.total} />
           {d.balance.by_currency.length > 1 && <p className="num mt-1 text-[13px] text-soft">{d.balance.by_currency.map((b) => f.money(b.minor, b.currency)).join(" + ")}</p>}
@@ -117,7 +118,7 @@ function Dashboard({ d }: { d: Overview }) {
           {([["Ingresos", c.income, p.income, true, "text-pos"], ["Gastos", c.expense, p.expense, false, "text-neg"], ["Diferencia", c.net, p.net, true, c.net.minor < 0 ? "text-neg" : "text-ink"]] as const).map(([name, now, before, up, tone]) => (
             <div key={name} className="px-5 py-3.5">
               <dt className="text-soft">{name} <span className="text-faint">en {label.toLowerCase()}</span></dt>
-              <dd className={cx("num text-xl font-semibold", tone)}>{f.money(now.minor)}</dd>
+              <dd className={cx("num text-xl font-semibold", tone)}><Count value={now.minor} format={(n) => f.money(n)} /></dd>
               <dd><Delta now={now} before={before} goodUp={up} /></dd>
               <MissingRates total={now} />
             </div>

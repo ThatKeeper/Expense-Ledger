@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { useDialogs } from "@/app/DialogsContext";
 import { sectionName } from "@/app/sections";
-import { Button, IconButton, PageHeader, Panel, Query, cx } from "@/components/ui/basics";
+import { Button, Glyph, IconButton, PageHeader, Panel, Query, cx } from "@/components/ui/basics";
 import { AmountField, FormError, SelectField, TextArea, TextField, Toggle } from "@/components/ui/fields";
 import { Modal, useConfirm } from "@/components/ui/Modal";
 import { useForm } from "@/hooks/useForm";
@@ -64,13 +64,13 @@ export default function CalendarPage() {
               <IconButton icon={ChevronRight} label="Mes siguiente" onClick={() => setDay(monthStart(month, 1))} />
             </header>
             <div className="grid grid-cols-7 border-t border-line text-center text-[13px] text-soft">{names.map((n) => <span key={n} className="py-1.5"><abbr title={n} className="no-underline">{n.slice(0, 3)}</abbr></span>)}</div>
-            <div className="grid grid-cols-7 gap-px border-t border-line bg-line">
+            <div key={month} className="month-in grid grid-cols-7 gap-px border-t border-line bg-line">
               {days.map((d) => {
                 const list = items.filter((i) => i.date === d);
                 const inside = d.slice(0, 7) === month.slice(0, 7);
                 return (
                   <button key={d} type="button" onClick={() => setDay(d)} aria-pressed={d === day} aria-label={`${Number(d.slice(8))} de ${monthName(d)}, ${list.length} eventos`}
-                    className={cx("flex min-h-[92px] min-w-0 flex-col gap-1 p-1.5 text-left align-top", inside ? "bg-surface" : "bg-bg", d === day ? "relative z-[1] outline-2 -outline-offset-2 outline-info" : "hover:bg-raised/60")}>
+                    className={cx("flex min-h-[92px] min-w-0 flex-col gap-1 p-1.5 text-left align-top", inside ? "bg-surface" : "bg-bg", "transition-colors", d === day ? "relative z-[1] outline-2 -outline-offset-2 outline-info" : "hover:bg-raised/60")}>
                     <span className={cx("num grid size-6 place-items-center rounded-full text-[13px]", d === now ? "bg-accent font-semibold text-on-accent" : inside ? "text-ink" : "text-faint")}>{Number(d.slice(8))}</span>
                     {list.slice(0, 3).map((i, n) => {
                       const L = lookOf(i);
@@ -116,7 +116,8 @@ function DayPanel({ day, items, onAdd, onEdit }: { day: string; items: CalendarI
           return (
             <li key={n}>
               <div className="flex items-start gap-2.5">
-                <span className={cx("grid size-7 shrink-0 place-items-center rounded-md", L.className)}><L.icon size={15} aria-hidden /></span>
+                {i.kind === "event" ? <span className={cx("grid size-7 shrink-0 place-items-center rounded-md", L.className)}><L.icon size={15} aria-hidden /></span>
+                  : <Glyph icon={i.kind === "recurring" ? "auto" : i.icon} name={i.title} fallback={i.icon ?? "wallet"} color={i.color} size={28} />}
                 <button type="button" className="min-w-0 flex-1 text-left" onClick={() => view(i)}><span className="block font-medium break-words hover:underline">{i.title}</span><span className="block text-[13px] text-soft">{KIND[i.kind]}, {L.label.toLowerCase()}</span></button>
                 {i.amount_minor != null && i.currency && <span className="num font-medium whitespace-nowrap">{f.money(i.amount_minor, i.currency)}</span>}
               </div>

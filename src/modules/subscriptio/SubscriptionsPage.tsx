@@ -1,6 +1,7 @@
 import { Check, Plus, ReceiptText, Repeat, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Count } from "@/components/ui/motion";
 import { useDialogs } from "@/app/DialogsContext";
 import { usePeriod } from "@/app/PeriodContext";
 import { sectionName } from "@/app/sections";
@@ -55,7 +56,7 @@ function DueRow({ s }: { s: Subscription }) {
   const { open } = useDialogs();
   return (
     <li className="flex items-center gap-3 py-2">
-      <Glyph icon={s.icon} color={s.color} />
+      <Glyph icon={s.icon} name={s.name} fallback="repeat" color={s.color} />
       <button type="button" className="min-w-0 flex-1 text-left" onClick={() => open({ kind: "subscription-detail", id: s.id })}>
         <span className="block truncate font-medium">{s.name}</span>
         <span className="block text-[13px] text-soft">{f.date(s.next_due_date)}, {relativeDay(s.next_due_date)}{s.pending_cycles > 1 && `, ${s.pending_cycles} pendientes`}</span>
@@ -78,10 +79,10 @@ function Summary() {
         <div className="space-y-5">
           <section className="panel p-5">
             <dl className="grid grid-cols-[1.3fr_1fr_1fr_1fr] gap-6 max-[1000px]:grid-cols-2">
-              <div><dt className="text-soft">Coste mensual estimado</dt><dd className="num text-[28px] leading-tight font-semibold tracking-[-0.02em]">{f.money(d.monthly.minor)}</dd><dd className="num mt-1 text-soft">{f.money(d.annual.minor)} al año</dd></div>
+              <div><dt className="text-soft">Coste mensual estimado</dt><dd className="num text-[28px] leading-tight font-semibold tracking-[-0.02em]"><Count value={d.monthly.minor} format={(n) => f.money(n)} /></dd><dd className="num mt-1 text-soft">{f.money(d.annual.minor)} al año</dd></div>
               <div><dt className="text-soft">Activas</dt><dd className="num text-xl font-semibold">{d.active_count}</dd>{d.paused_count > 0 && <dd className="text-[13px] text-soft">{plural(d.paused_count, "en pausa", "en pausa")}</dd>}</div>
               <div><dt className="text-soft">Pagos pendientes</dt><dd className={`num text-xl font-semibold ${d.pending_count ? "text-neg" : ""}`}>{d.pending_count}</dd><dd className="text-[13px] text-soft">{d.expired.length ? plural(d.expired.length, "suscripción vencida", "suscripciones vencidas") : "Al día"}</dd></div>
-              <div><dt className="text-soft">Pagado en {label.toLowerCase()}</dt><dd className="num text-xl font-semibold">{f.money(d.paid.minor)}</dd><dd className="num text-[13px] text-soft">{diff === 0 ? "Igual que en el periodo anterior" : `${f.money(Math.abs(diff))} ${diff > 0 ? "más" : "menos"} que en el periodo anterior`}</dd></div>
+              <div><dt className="text-soft">Pagado en {label.toLowerCase()}</dt><dd className="num text-xl font-semibold"><Count value={d.paid.minor} format={(n) => f.money(n)} /></dd><dd className="num text-[13px] text-soft">{diff === 0 ? "Igual que en el periodo anterior" : `${f.money(Math.abs(diff))} ${diff > 0 ? "más" : "menos"} que en el periodo anterior`}</dd></div>
             </dl>
             <MissingRates total={d.monthly} />
           </section>
@@ -131,7 +132,7 @@ function List({ list }: { list: Subscription[] }) {
             <tbody>
               {sorted.map((s) => (
                 <tr key={s.id} className="row-hover cursor-pointer" onClick={() => open({ kind: "subscription-detail", id: s.id })}>
-                  <td><span className="flex items-center gap-3"><Glyph icon={s.icon} color={s.color} /><span className="min-w-0"><button type="button" className="block font-medium">{s.name}</button><span className="block text-[13px] text-soft">{s.category_name ?? "Sin categoría"}</span></span></span></td>
+                  <td><span className="flex items-center gap-3"><Glyph icon={s.icon} name={s.name} fallback="repeat" color={s.color} /><span className="min-w-0"><button type="button" className="block font-medium">{s.name}</button><span className="block text-[13px] text-soft">{s.category_name ?? "Sin categoría"}</span></span></span></td>
                   <td><StatusBadge status={s.effective_status} /></td>
                   <td className="num whitespace-nowrap">{s.status === "cancelled" ? "–" : f.date(s.next_due_date)}</td>
                   <td className="text-soft">{s.account_name}</td>

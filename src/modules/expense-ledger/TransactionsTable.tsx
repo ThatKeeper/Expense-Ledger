@@ -28,12 +28,14 @@ export function TransactionsTable({ items, sort, onSort }: { items: Transaction[
             <tr key={t.id} className="row-hover cursor-pointer" onClick={() => open({ kind: "transaction-detail", id: t.id })}>
               <td className="num whitespace-nowrap text-soft">{f.date(t.date)}{t.date > now && <span className="ml-2"><Badge>Programado</Badge></span>}</td>
               <td className="max-w-[320px]">
+                <span className="flex items-center gap-3"><Glyph icon="auto" name={t.subscription_name ?? t.description} fallback={t.category_icon ?? (t.type === "transfer" ? "wallet" : null)} color={t.category_color} size={30} /><span className="min-w-0">
                 <button type="button" className="block max-w-full truncate text-left font-medium" onClick={(e) => { e.stopPropagation(); open({ kind: "transaction-detail", id: t.id }); }}>{t.description}</button>
                 {t.source === "subscription" && <Badge tone="info" icon={Repeat}>Suscripción</Badge>}
                 {t.source === "recurring" && <Badge icon={RotateCw}>Recurrente</Badge>}
+                </span></span>
               </td>
               <td>{t.type === "transfer" ? <span className="text-soft">Transferencia</span> : (
-                <span className="flex items-center gap-2 whitespace-nowrap"><Glyph icon={t.category_icon} color={t.category_color} size={24} />{t.category_name ?? <span className="text-soft">Sin categoría</span>}</span>
+                <span className="flex items-center gap-2 whitespace-nowrap"><span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: t.category_color ?? "var(--faint)" }} aria-hidden />{t.category_name ?? <span className="text-soft">Sin categoría</span>}</span>
               )}</td>
               <td className="text-soft">{t.account_name}{t.to_account_name && <> a {t.to_account_name}</>}</td>
               <td className="text-right">

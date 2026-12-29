@@ -8,6 +8,6 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 7_000 },
   reporter: "list",
-  use: { baseURL: "http://localhost:5173", viewport: { width: 1366, height: 820 }, locale: "es-DO", trace: "off" },
+  use: { baseURL: "http://localhost:5173", viewport: { width: 1366, height: 820 }, locale: "es-DO", trace: "off", contextOptions: { reducedMotion: "reduce" } },
   webServer: { command: "npx vite", url: "http://localhost:5173", reuseExistingServer: !process.env.CI },
 });

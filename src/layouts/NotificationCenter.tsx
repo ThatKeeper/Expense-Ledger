@@ -1,6 +1,7 @@
 import { Bell, CheckCheck, CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button, IconButton, cx } from "@/components/ui/basics";
+import { Exit } from "@/components/ui/motion";
 import { usePopover } from "@/components/ui/Menu";
 import { useAct, useCmd } from "@/services/queries";
 import type { Notice } from "@/types/models";
@@ -20,9 +21,10 @@ export function NotificationCenter() {
   return (
     <div ref={ref} className="relative">
       <IconButton icon={Bell} label={unread.length ? `Notificaciones: ${unread.length} sin leer` : "Notificaciones"} aria-expanded={open} className="size-9" size={18} onClick={() => setOpen(!open)} />
-      {unread.length > 0 && <span aria-hidden className="num pointer-events-none absolute -top-0.5 -right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#c23b40] px-1 text-[11px] font-semibold text-white">{unread.length > 99 ? "99+" : unread.length}</span>}
+      {unread.length > 0 && <span key={unread.length} aria-hidden className="tick num pointer-events-none absolute -top-0.5 -right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#c23b40] px-1 text-[11px] font-semibold text-white">{unread.length > 99 ? "99+" : unread.length}</span>}
       {open && (
-        <section aria-label="Notificaciones" className="absolute top-full right-0 z-40 mt-2 flex max-h-[70vh] w-[min(400px,calc(100vw-90px))] flex-col rounded-lg border border-line bg-raised shadow-xl">
+        <section aria-label="Notificaciones" className="pop absolute top-full right-0 z-40 mt-2 flex max-h-[70vh] w-[min(400px,calc(100vw-90px))] flex-col rounded-lg border border-line bg-raised shadow-xl">
+          <Exit />
           <header className="flex items-center justify-between gap-2 border-b border-line py-2 pr-2 pl-4">
             <h2 className="font-semibold">Notificaciones</h2>
             {unread.length > 0 && <Button small variant="ghost" icon={CheckCheck} onClick={() => void mark(unread.map((n) => n.key), "read")}>Marcar como leídas</Button>}

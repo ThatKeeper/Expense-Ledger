@@ -45,14 +45,14 @@ function Form({ s, accounts, fallback, onClose }: { s?: Subscription; accounts: 
   const form = useForm({
     name: s?.name ?? "", description: s?.description ?? "", provider: s?.provider ?? "", price: f.input(s?.price_minor, currency), currency, frequency: (s?.frequency ?? "monthly") as string, interval_count: String(s?.interval_count ?? 1),
     interval_unit: (s?.interval_unit ?? "month") as string, start_date: s?.start_date ?? today(), next_due_date: s?.next_due_date ?? "", category_id: s?.category_id ?? "", account_id: s?.account_id ?? fallback.id, notes: s?.notes ?? "", url: s?.url ?? "",
-    color: s?.color ?? "#338ced", icon: s?.icon ?? "tv",
+    color: s?.color ?? "#338ced", icon: s?.icon ?? "auto",
   }, schema, async (out) => { await run("subscription_save", out, s ? "Cambios guardados" : "Suscripción creada"); onClose(); });
   const v = form.values;
   const e = form.errors;
   return (
     <Modal title={s ? `Editar ${s.name}` : "Nueva suscripción"} onClose={onClose} onSubmit={form.submit} footer={<><Button onClick={onClose}>Cancelar</Button><Button type="submit" variant="primary" busy={form.busy}>{s ? "Guardar cambios" : "Crear suscripción"}</Button></>}>
       <div className="grid grid-cols-2 gap-x-4 gap-y-3.5 max-[560px]:grid-cols-1">
-        <TextField className="col-span-full" label="Nombre" value={v.name} onValue={(x) => form.set("name", x)} error={e.name} placeholder="Internet del hogar" autoFocus />
+        <TextField className="col-span-full" label="Nombre" value={v.name} onValue={(x) => form.set("name", x)} error={e.name} placeholder="Netflix, Spotify, ChatGPT…" autoFocus />
         <AmountField label="Precio" symbol={f.symbol(v.currency)} value={v.price} onValue={(x) => form.set("price", x)} error={e.price} hint={s && s.payment_count > 0 ? "Los pagos anteriores no cambian" : undefined} />
         <SelectField label="Moneda" value={v.currency} onValue={(x) => form.set("currency", x)} error={e.currency} options={currencies.filter((c) => c.is_active || c.code === v.currency).map((c) => ({ value: c.code, label: `${c.code}, ${c.name}` }))} />
         <ScheduleFields frequency={v.frequency as Frequency} count={v.interval_count} unit={v.interval_unit as Unit} onFrequency={(x) => form.set("frequency", x)} onCount={(x) => form.set("interval_count", x)} onUnit={(x) => form.set("interval_unit", x)} error={e.interval_count} />
@@ -60,7 +60,7 @@ function Form({ s, accounts, fallback, onClose }: { s?: Subscription; accounts: 
         <TextField label="Fecha de contratación" type="date" value={v.start_date} onValue={(x) => form.set("start_date", x)} error={e.start_date} />
         <TextField label="Próximo cobro" type="date" value={v.next_due_date} onValue={(x) => form.set("next_due_date", x)} error={e.next_due_date} hint={v.next_due_date ? undefined : "Vacío: se calcula desde la contratación"} />
         <SelectField label="Categoría" value={v.category_id} onValue={(x) => form.set("category_id", x)} error={e.category_id} empty="Sin categoría" options={categories.map((c) => ({ value: c.id, label: c.name }))} />
-        <LookPicker color={v.color} icon={v.icon} onColor={(x) => form.set("color", x)} onIcon={(x) => form.set("icon", x)} />
+        <LookPicker color={v.color} icon={v.icon} onColor={(x) => form.set("color", x)} onIcon={(x) => form.set("icon", x)} auto={{ name: v.name, fallback: "repeat" }} />
       </div>
       <details className="mt-4" open={!!s && !!(s.provider || s.url || s.notes || s.description)}>
         <summary className="text-soft hover:text-ink">Más detalles</summary>

@@ -1,5 +1,7 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
-import { cx } from "./basics";
+import { useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import { lookOf } from "./autoIcon";
+import { Glyph, cx } from "./basics";
+import { BRANDS } from "./brands";
 import { COLORS, ICONS } from "./icons";
 
 interface Base {
@@ -85,10 +87,23 @@ export function Toggle({ label, hint, checked, onChange, disabled }: { label: Re
   );
 }
 
-export function LookPicker({ color, icon, onColor, onIcon }: { color: string; icon: string; onColor: (c: string) => void; onIcon: (i: string) => void }) {
+/** Con `auto` ofrece el icono según el nombre y los logotipos de servicios conocidos. */
+export function LookPicker({ color, icon, onColor, onIcon, auto }: { color: string; icon: string; onColor: (c: string) => void; onIcon: (i: string) => void; auto?: { name: string; fallback: string } }) {
+  const [find, setFind] = useState("");
+  const suggested = auto && lookOf({ name: auto.name, icon: "auto", fallback: auto.fallback });
+  const brands = BRANDS.filter((b) => b.name.toLowerCase().includes(find.trim().toLowerCase()));
   return (
     <fieldset className="col-span-full">
       <legend className="mb-1.5 text-[13px] font-medium text-soft">Color e icono</legend>
+      {auto && (
+        <div className="mb-3 flex items-center gap-3">
+          <Glyph icon={icon} color={color} name={auto.name} fallback={auto.fallback} size={40} />
+          <button type="button" aria-pressed={icon === "auto"} onClick={() => onIcon("auto")} className={cx("rounded-md px-2.5 py-1.5 text-left transition-colors", icon === "auto" ? "bg-raised ring-1 ring-info" : "text-soft hover:bg-raised")}>
+            <span className="block font-medium">Automático según el nombre</span>
+            <span className="block text-[13px] text-soft">{suggested?.brand ? `Reconocido como ${suggested.brand.name}` : "Escribe el nombre del servicio, por ejemplo Netflix"}</span>
+          </button>
+        </div>
+      )}
       <div className="mb-2 flex flex-wrap items-center gap-1.5">
         {COLORS.map((c, i) => (
           <button key={c} type="button" aria-label={`Color ${i + 1}`} aria-pressed={c === color} onClick={() => onColor(c)}
@@ -104,6 +119,19 @@ export function LookPicker({ color, icon, onColor, onIcon }: { color: string; ic
           </button>
         ))}
       </div>
+      {auto && (
+        <details className="mt-2" open={icon.startsWith("brand-")}>
+          <summary className="text-[13px] text-soft hover:text-ink">Elegir un logotipo</summary>
+          <input className="control mt-2 max-w-60" aria-label="Buscar logotipo" placeholder="Buscar logotipo" value={find} onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
+          <div className="mt-2 flex max-h-36 flex-wrap gap-1.5 overflow-y-auto p-0.5">
+            {brands.map((b) => (
+              <button key={b.key} type="button" title={b.name} aria-label={b.name} aria-pressed={icon === `brand-${b.key}`} onClick={() => onIcon(`brand-${b.key}`)}
+                className={cx("rounded-[9px] transition-transform hover:scale-110", icon === `brand-${b.key}` && "ring-2 ring-info ring-offset-1 ring-offset-surface")}><Glyph icon={`brand-${b.key}`} size={30} /></button>
+            ))}
+            {brands.length === 0 && <p className="text-[13px] text-soft">Ningún logotipo coincide</p>}
+          </div>
+        </details>
+      )}
     </fieldset>
   );
 }

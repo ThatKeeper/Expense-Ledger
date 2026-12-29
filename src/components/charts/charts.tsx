@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { motionOn } from "@/components/ui/motion";
 import { useFormat } from "@/hooks/useFormat";
 
 const COLOR = { income: "var(--bar-pos)", expense: "var(--bar-neg)", info: "var(--info)" };
@@ -76,7 +77,7 @@ export function Bars(p: Props) {
           <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--line)" }} tick={tick} minTickGap={14} />
           <YAxis tickLine={false} axisLine={false} tick={tick} width={52} tickFormatter={(v: number) => f.axis(v, p.currency)} />
           <Tooltip cursor={{ fill: "var(--raised)", opacity: 0.6 }} isAnimationActive={false} content={(t) => <Tip active={t.active} payload={t.payload as never} keys={p.keys} currency={p.currency} />} />
-          {p.keys.map((k) => <Bar key={k.key} dataKey={k.key} fill={COLOR[k.tone]} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />)}
+          {p.keys.map((k) => <Bar key={k.key} dataKey={k.key} fill={COLOR[k.tone]} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={motionOn()} animationDuration={450} />)}
         </BarChart>
       </ResponsiveContainer>
     </Frame>
@@ -96,7 +97,7 @@ export function Line(p: Props) {
           <YAxis tickLine={false} axisLine={false} tick={tick} width={52} domain={["auto", "auto"]} tickFormatter={(v: number) => f.axis(v, p.currency)} />
           {values.some((v) => v < 0) && <ReferenceLine y={0} stroke="var(--faint)" />}
           <Tooltip cursor={{ stroke: "var(--faint)" }} isAnimationActive={false} content={(t) => <Tip active={t.active} payload={t.payload as never} keys={p.keys} currency={p.currency} />} />
-          <Area type="linear" dataKey={k.key} stroke={COLOR[k.tone]} strokeWidth={2} fill={COLOR[k.tone]} fillOpacity={0.1} baseValue="dataMin" isAnimationActive={false}
+          <Area type="linear" dataKey={k.key} stroke={COLOR[k.tone]} strokeWidth={2} fill={COLOR[k.tone]} fillOpacity={0.1} baseValue="dataMin" isAnimationActive={motionOn()} animationDuration={600}
             dot={values.length === 1 ? { r: 4, fill: COLOR[k.tone] } : false} activeDot={{ r: 5, stroke: "var(--surface)", strokeWidth: 2 }} />
         </AreaChart>
       </ResponsiveContainer>
@@ -120,7 +121,7 @@ export function Ranking({ items, currency, onSelect, max = 7 }: { items: { id?: 
               <span className="truncate">{i.name}</span>
               <span className="num shrink-0 font-medium">{f.money(i.minor, currency)}<span className="ml-2 inline-block w-12 text-right font-normal text-soft">{f.percent(total ? (i.minor / total) * 100 : 0)}</span></span>
             </span>
-            <span className="mt-1.5 block h-2 rounded-r-[4px]" style={{ width: `${Math.max(0.6, (i.minor / top) * 100)}%`, background: i.color ?? "var(--info)" }} />
+            <span className="grow-x mt-1.5 block h-2 rounded-r-[4px] transition-[width] duration-500" style={{ width: `${Math.max(0.6, (i.minor / top) * 100)}%`, background: i.color ?? "var(--info)" }} />
           </>
         );
         return (

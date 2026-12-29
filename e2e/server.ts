@@ -9,9 +9,11 @@ export class Core {
   readonly dir = mkdtempSync(join(tmpdir(), "finance-desk-e2e-"));
   private proc?: ChildProcess;
   constructor(readonly port: number) {}
-  async start() {
+  private env: Record<string, string> = {};
+  async start(env = this.env) {
+    this.env = env;
     const exe = process.platform === "win32" ? "dev-server.exe" : "dev-server";
-    this.proc = spawn(join("target", "debug", exe), { env: { ...process.env, FINANCE_DESK_DATA: this.dir, FINANCE_DESK_PORT: String(this.port) }, stdio: ["ignore", "ignore", "inherit"] });
+    this.proc = spawn(join("target", "debug", exe), { env: { ...process.env, ...env, FINANCE_DESK_DATA: this.dir, FINANCE_DESK_PORT: String(this.port) }, stdio: ["ignore", "ignore", "inherit"] });
     await expect.poll(() => this.call("app_info").then(() => true, () => false), { timeout: 10_000 }).toBe(true);
   }
   async stop() {

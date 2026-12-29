@@ -28,6 +28,7 @@ export interface Settings {
   default_period: "day" | "week" | "month" | "year";
   default_account_id: string | null;
   is_compact: boolean;
+  is_animated: boolean;
   is_sidebar_collapsed: boolean;
   backup_dir: string | null;
   notifications: NotificationPrefs;
@@ -110,6 +111,7 @@ export interface TransactionPage {
   income: Total;
   expense: Total;
 }
+export type WeekendRule = "none" | "before" | "after";
 interface Scheduled {
   frequency: Frequency;
   interval_count: number;
@@ -134,6 +136,9 @@ export interface RecurringRule extends Scheduled {
   payment_method: string | null;
   notes: string | null;
   next_date: string;
+  /** Días del mes elegidos, «15,31»; el 31 es el último día. */
+  pay_days: string | null;
+  weekend_rule: WeekendRule;
   end_date: string | null;
   is_auto: boolean;
   is_due: boolean;
@@ -358,3 +363,20 @@ export interface DemoStatus {
   can_load: boolean;
   added_transactions: number;
 }
+export type SyncChoice = "merge" | "keep_local" | "keep_remote";
+export interface SyncStatus {
+  is_connected: boolean;
+  repo: string;
+  device: string;
+  auto: boolean;
+  last_sync: string | null;
+  last_error: string | null;
+}
+interface SyncSummary {
+  accounts: number;
+  transactions: number;
+  subscriptions: number;
+}
+export type SyncResult =
+  | { state: "synced"; received: number; sent: number; conflicts: number; duplicates: number }
+  | { state: "choose"; local: SyncSummary; remote: SyncSummary };

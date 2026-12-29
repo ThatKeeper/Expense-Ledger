@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { toApiError } from "@/services/api";
 import { Button, IconButton, cx } from "./basics";
+import { Exit } from "./motion";
 
 const SIZES = { sm: "max-w-[440px]", md: "max-w-[580px]", lg: "max-w-[780px]" };
 
@@ -29,7 +30,8 @@ export function Modal({ title, onClose, children, footer, size = "md", onSubmit 
   const shell = "flex max-h-[min(88vh,860px)] flex-col";
   return (
     <dialog ref={ref} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); onClose(); }}
-      className={cx("m-auto w-[calc(100vw-32px)] overflow-hidden rounded-xl border border-line bg-surface p-0 text-ink shadow-2xl", SIZES[size])}>
+      className={cx("modal m-auto w-[calc(100vw-32px)] overflow-hidden rounded-xl border border-line bg-surface p-0 text-ink shadow-2xl", SIZES[size])}>
+      <Exit backdrop />
       {onSubmit ? <form noValidate onSubmit={onSubmit} className={shell}>{body}</form> : <div className={shell}>{body}</div>}
     </dialog>
   );

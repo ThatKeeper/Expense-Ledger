@@ -90,6 +90,7 @@
 }
 
 @layer components {
+  .kbd { min-width: 22px; padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--raised); color: var(--ink); font: inherit; font-size: 12px; text-align: center; }
   .num { font-variant-numeric: tabular-nums; }
   .control {
     width: 100%;
@@ -124,6 +125,56 @@
   [data-compact="true"] { --cell: 5px; }
 }
 
+/* Movimiento. Las animaciones de entrada solo ocurren al montar: refrescar datos no las repite. */
+:root { --ease-out: cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+@keyframes pop-up { from { opacity: 0; transform: translateY(6px) scale(0.97); } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+@keyframes leave { to { opacity: 0; transform: scale(0.98); } }
+@keyframes toast-in { from { opacity: 0; transform: translateX(28px); } }
+@keyframes tick { from { transform: scale(0.4); } 60% { transform: scale(1.15); } }
+@keyframes grow-x { from { width: 0; } }
+@keyframes glyph { from { opacity: 0.2; transform: scale(0.8); } }
+@keyframes logo { from { opacity: 0; transform: rotate(-14deg) scale(0.7); } }
+
+.page > * { animation: rise 0.34s var(--ease-out) backwards; }
+.page > :nth-child(2) { animation-delay: 40ms; }
+.page > :nth-child(n + 3) { animation-delay: 80ms; }
+.page :is(.space-y-5, .grid) > .panel { animation: rise 0.34s var(--ease-out) backwards; }
+.page :is(.space-y-5, .grid) > .panel:nth-child(2) { animation-delay: 45ms; }
+.page :is(.space-y-5, .grid) > .panel:nth-child(3) { animation-delay: 90ms; }
+.page :is(.space-y-5, .grid) > .panel:nth-child(n + 4) { animation-delay: 130ms; }
+.page tbody > tr, .page .panel li { animation: appear 0.3s ease-out backwards; }
+.page :is(tbody > tr, .panel li):nth-child(2) { animation-delay: 25ms; }
+.page :is(tbody > tr, .panel li):nth-child(3) { animation-delay: 50ms; }
+.page :is(tbody > tr, .panel li):nth-child(4) { animation-delay: 75ms; }
+.page :is(tbody > tr, .panel li):nth-child(5) { animation-delay: 100ms; }
+.page :is(tbody > tr, .panel li):nth-child(n + 6) { animation-delay: 125ms; }
+.row-hover, .control { transition: background-color 0.12s, border-color 0.12s; }
+.month-in { animation: appear 0.25s ease-out; }
+.fade-in { animation: appear 0.25s ease-out; }
+.grow-x { animation: grow-x 0.6s var(--ease-out) backwards; }
+.glyph-in { animation: glyph 0.26s var(--ease-out) backwards; }
+.tick { animation: tick 0.32s var(--ease-out); }
+.pop { transform-origin: top; animation: pop 0.16s var(--ease-out); }
+.pop-up { transform-origin: bottom; animation-name: pop-up; }
+.toast { animation: toast-in 0.28s var(--ease-out); }
+.modal[open] { animation: modal-in 0.22s var(--ease-out); }
+.modal[open]::backdrop { animation: appear 0.22s ease-out; }
+.ghost-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.ghost-backdrop { background: rgb(4 8 15 / 0.62); animation: appear 0.15s ease-in reverse forwards; }
+.ghost { animation: leave 0.15s ease-in forwards; }
+.slider { position: absolute; top: 0; left: 0; pointer-events: none; }
+.slider[data-ready] { transition: transform 0.28s var(--ease-out), width 0.28s var(--ease-out), height 0.28s var(--ease-out), opacity 0.15s; }
+.logo { animation: logo 0.5s var(--ease-out); transition: transform 0.3s var(--ease-out); }
+.logo:hover { transform: rotate(-6deg) scale(1.08); }
+.nav-link > svg { transition: transform 0.2s var(--ease-out); }
+.nav-link:hover > svg { transform: scale(1.14); }
+.theme-fade, .theme-fade * { transition: background-color 0.3s, color 0.3s, border-color 0.3s !important; }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }
 }
+[data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after, [data-motion="off"] ::backdrop { animation: none !important; transition: none !important; }

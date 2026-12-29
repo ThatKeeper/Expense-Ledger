@@ -4,6 +4,9 @@ import { useToast } from "@/components/ui/Toast";
 import type { Account, Category, Currency, Settings } from "@/types/models";
 import { api, toApiError, type ApiError } from "./api";
 
+/** Se emite tras guardar algo, para sincronizarlo poco después. */
+export const DATA_CHANGED = "finance-desk:changed";
+
 export function useCmd<T>(cmd: string, args: object = {}, enabled = true) {
   return useQuery<T, ApiError>({ queryKey: [cmd, args], queryFn: () => api<T>(cmd, args), enabled, placeholderData: keepPreviousData });
 }
@@ -19,6 +22,7 @@ export function useRun() {
     async <T = unknown>(cmd: string, args: object = {}, success?: string): Promise<T> => {
       const out = await api<T>(cmd, args);
       await client.invalidateQueries();
+      if (!cmd.startsWith("sync_")) window.dispatchEvent(new Event(DATA_CHANGED));
       if (success) toast.show(success);
       return out;
     },

@@ -2,7 +2,7 @@
 
 Requisitos: Windows 10 (1803 o posterior) o Windows 11, de 64 bits.
 
-1. Abre `Finance Desk_1.0.0_x64-setup.exe`. Se instala solo para tu usuario y no pide permisos de administrador.
+1. Abre `Finance Desk_1.1.0_x64-setup.exe`. Se instala solo para tu usuario y no pide permisos de administrador.
 2. El instalador **no está firmado** con un certificado comercial, así que SmartScreen puede mostrar «Windows protegió su PC». Si obtuviste el archivo de este repositorio, elige **Más información** y **Ejecutar de todas formas**.
 3. Abre Finance Desk desde el menú Inicio.
 
@@ -26,3 +26,5 @@ Configuración de Windows → Aplicaciones → Finance Desk. El desinstalador pr
 ## Cambiar de equipo
 
 En el equipo anterior crea una copia y llévate el archivo `.fdbackup`. En el nuevo: **Settings → Datos y copias → Restaurar desde archivo**.
+
+Para usar dos equipos a la vez, consulta [Sincronizar con otro PC](MANUAL.md#sincronizar-con-otro-pc).

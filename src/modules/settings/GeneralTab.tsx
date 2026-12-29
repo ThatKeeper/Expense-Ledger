@@ -17,7 +17,8 @@ export function GeneralTab({ s }: { s: Settings }) {
           <SelectField label="Tema" value={s.theme} onValue={set("theme")} options={[{ value: "midnight", label: "Medianoche (azul oscuro)" }, { value: "charcoal", label: "Carbón (gris oscuro)" }, { value: "light", label: "Claro" }]} />
           <SelectField label="Nombres de las secciones" value={s.section_names} onValue={set("section_names")} options={[{ value: "en", label: "Inglés (Overview, Budgets…)" }, { value: "es", label: "Español (Resumen, Presupuestos…)" }]} />
         </div>
-        <div className="mt-3"><Toggle label="Tablas compactas" hint="Muestra más filas en pantalla" checked={s.is_compact} onChange={set("is_compact")} /></div>
+        <div className="mt-3"><Toggle label="Tablas compactas" hint="Muestra más filas en pantalla" checked={s.is_compact} onChange={set("is_compact")} />
+          <Toggle label="Animaciones" hint="Se apagan solas si Windows está configurado para reducir el movimiento" checked={s.is_animated} onChange={set("is_animated")} /></div>
       </Panel>
       <Panel title="Formatos">
         <div className="grid grid-cols-2 gap-4 max-[640px]:grid-cols-1">

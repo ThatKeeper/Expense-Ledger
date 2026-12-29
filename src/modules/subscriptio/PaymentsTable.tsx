@@ -1,6 +1,6 @@
 import { Ban, Ellipsis, Eye, Pencil } from "lucide-react";
 import { useDialogs } from "@/app/DialogsContext";
-import { IconButton } from "@/components/ui/basics";
+import { Glyph, IconButton } from "@/components/ui/basics";
 import { Menu, type MenuItem } from "@/components/ui/Menu";
 import { useFormat } from "@/hooks/useFormat";
 import type { Payment } from "@/types/models";
@@ -25,7 +25,7 @@ export function PaymentsTable({ items, withName }: { items: Payment[]; withName?
         <tbody>
           {items.map((p) => (
             <tr key={p.id}>
-              {withName && <td><button type="button" className="font-medium hover:underline" onClick={() => open({ kind: "subscription-detail", id: p.subscription_id })}>{p.subscription_name}</button></td>}
+              {withName && <td><span className="flex items-center gap-3"><Glyph icon={p.icon} name={p.subscription_name} fallback="repeat" color={p.color} size={28} /><button type="button" className="font-medium hover:underline" onClick={() => open({ kind: "subscription-detail", id: p.subscription_id })}>{p.subscription_name}</button></span></td>}
               <td className="num whitespace-nowrap">{f.date(p.due_date)}</td>
               <td className="num whitespace-nowrap text-soft">{f.date(p.paid_date)}</td>
               <td className="text-soft">{p.account_name ?? "–"}</td>

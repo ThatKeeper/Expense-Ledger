@@ -1,4 +1,5 @@
 import { CircleAlert, CircleCheck, X } from "lucide-react";
+import { Exit } from "./motion";
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 
 interface Item {
@@ -26,8 +27,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div aria-live="polite" className="pointer-events-none fixed right-5 bottom-5 z-50 flex flex-col items-end gap-2">
         {items.map((i) => (
-          <div key={i.id} role={i.error ? "alert" : "status"} className="pointer-events-auto flex max-w-md items-start gap-2.5 rounded-lg border border-line bg-raised px-3.5 py-2.5 shadow-lg">
-            {i.error ? <CircleAlert size={18} className="mt-px shrink-0 text-neg" aria-hidden /> : <CircleCheck size={18} className="mt-px shrink-0 text-pos" aria-hidden />}
+          <div key={i.id} role={i.error ? "alert" : "status"} className="toast pointer-events-auto relative flex max-w-md items-start gap-2.5 rounded-lg border border-line bg-raised px-3.5 py-2.5 shadow-lg">
+            <Exit />
+            {i.error ? <CircleAlert size={18} className="mt-px shrink-0 text-neg" aria-hidden /> : <CircleCheck size={18} className="tick mt-px shrink-0 text-pos" aria-hidden />}
             <span className="selectable break-words">{i.text}</span>
             <button type="button" aria-label="Cerrar aviso" onClick={() => drop(i.id)} className="mt-0.5 text-soft hover:text-ink"><X size={15} /></button>
           </div>

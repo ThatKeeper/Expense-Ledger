@@ -41,14 +41,14 @@ export function PeriodPicker() {
       <select aria-label="Tipo de periodo" className="control !h-9 !w-auto" value={period.kind} onChange={(e) => choose(e.target.value as PeriodKind)}>
         {KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
       </select>
-      <IconButton icon={ChevronLeft} label="Periodo anterior" className="ml-1" onClick={() => setPeriod(shiftPeriod(period, -1, weekStart))} />
+      <IconButton icon={ChevronLeft} label="Periodo anterior" title="Periodo anterior (Alt+←)" className="ml-1" onClick={() => setPeriod(shiftPeriod(period, -1, weekStart))} />
       <button type="button" className="num min-w-[116px] rounded-md px-1 py-1 text-center font-medium whitespace-nowrap hover:bg-raised"
-        title={period.kind === "custom" ? "Cambiar fechas" : "Volver a hoy"} onClick={() => (period.kind === "custom" ? choose("custom") : setPeriod(periodOf(period.kind, now, weekStart)))}>
-        {label}
+        title={period.kind === "custom" ? "Cambiar fechas" : "Volver a hoy (Alt+H)"} onClick={() => (period.kind === "custom" ? choose("custom") : setPeriod(periodOf(period.kind, now, weekStart)))}>
+        <span key={label} className="fade-in inline-block">{label}</span>
       </button>
-      <IconButton icon={ChevronRight} label="Periodo siguiente" onClick={() => setPeriod(shiftPeriod(period, 1, weekStart))} />
+      <IconButton icon={ChevronRight} label="Periodo siguiente" title="Periodo siguiente (Alt+→)" onClick={() => setPeriod(shiftPeriod(period, 1, weekStart))} />
       {open && (
-        <form className="absolute top-full left-0 z-40 mt-2 w-80 rounded-lg border border-line bg-raised p-4 shadow-xl"
+        <form className="pop absolute top-full left-0 z-40 mt-2 w-80 rounded-lg border border-line bg-raised p-4 shadow-xl"
           onSubmit={(e) => { e.preventDefault(); if (valid) { setPeriod({ kind: "custom", from, to }); setOpen(false); } }}>
           <div className="grid grid-cols-2 gap-3">
             <TextField label="Desde" type="date" value={from} onValue={setFrom} />

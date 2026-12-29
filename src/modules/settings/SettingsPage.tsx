@@ -7,8 +7,9 @@ import { CurrenciesTab } from "./CurrenciesTab";
 import { DataTab } from "./DataTab";
 import { GeneralTab } from "./GeneralTab";
 import { NotificationsTab } from "./NotificationsTab";
+import { SyncTab } from "./SyncTab";
 
-const TABS = [{ value: "general", label: "General" }, { value: "currencies", label: "Monedas" }, { value: "categories", label: "Categorías" }, { value: "notifications", label: "Notificaciones" }, { value: "data", label: "Datos y copias" }] as const;
+const TABS = [{ value: "general", label: "General" }, { value: "currencies", label: "Monedas" }, { value: "categories", label: "Categorías" }, { value: "notifications", label: "Notificaciones" }, { value: "data", label: "Datos y copias" }, { value: "sync", label: "Sincronización" }] as const;
 type Tab = (typeof TABS)[number]["value"];
 
 export default function SettingsPage() {
@@ -26,6 +27,7 @@ export default function SettingsPage() {
         {tab === "categories" && <CategoriesTab />}
         {tab === "notifications" && <NotificationsTab s={s} />}
         {tab === "data" && <DataTab s={s} />}
+        {tab === "sync" && <SyncTab />}
       </div>
     </>
   );

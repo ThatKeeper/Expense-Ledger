@@ -2,7 +2,9 @@ import { CalendarDays, PiggyBank, ReceiptText, Repeat, Search, Tag, Wallet, type
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDialogs } from "@/app/DialogsContext";
+import { FOCUS_SEARCH } from "@/app/shortcuts";
 import { cx } from "@/components/ui/basics";
+import { Exit } from "@/components/ui/motion";
 import { usePopover } from "@/components/ui/Menu";
 import { useFormat } from "@/hooks/useFormat";
 import { useCmd } from "@/services/queries";
@@ -29,15 +31,12 @@ export function GlobalSearch() {
     return () => clearTimeout(t);
   }, [text]);
   useEffect(() => {
-    const key = (e: globalThis.KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        input.current?.focus();
-        input.current?.select();
-      }
+    const focus = () => {
+      input.current?.focus();
+      input.current?.select();
     };
-    document.addEventListener("keydown", key);
-    return () => document.removeEventListener("keydown", key);
+    window.addEventListener(FOCUS_SEARCH, focus);
+    return () => window.removeEventListener(FOCUS_SEARCH, focus);
   }, []);
 
   function go(h: SearchHit) {
@@ -65,7 +64,8 @@ export function GlobalSearch() {
       <input ref={input} type="search" role="combobox" aria-expanded={show} aria-controls="resultados" aria-label="Buscar en Finance Desk" placeholder="Buscar (Ctrl+K)" className="control max-w-sm !pl-8"
         value={text} onChange={(e) => { setText(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={key} />
       {show && (
-        <div id="resultados" role="listbox" className="absolute top-full left-0 z-40 mt-1 max-h-[60vh] w-[min(460px,80vw)] overflow-y-auto rounded-lg border border-line bg-raised p-1 shadow-xl">
+        <div id="resultados" role="listbox" className="pop absolute top-full left-0 z-40 mt-1 max-h-[60vh] w-[min(460px,80vw)] overflow-y-auto rounded-lg border border-line bg-raised p-1 shadow-xl">
+          <Exit />
           {hits.length === 0 && <p className="px-3 py-3 text-soft">Sin resultados para «{query.trim()}»</p>}
           {hits.map((h, i) => {
             const k = KIND[h.kind];

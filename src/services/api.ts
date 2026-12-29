@@ -9,7 +9,7 @@ export interface ApiError {
 /** Comandos de la capa nativa; el resto pasa por `call`, la lista cerrada del núcleo. */
 const NATIVE = new Set([
   "export_file", "import_file", "backup_restore_file", "backup_choose_dir", "backup_reset_dir",
-  "open_backup_dir", "open_subscription_url", "deliver_notifications",
+  "open_github", "open_backup_dir", "open_subscription_url", "deliver_notifications",
 ]);
 /** Comandos nativos que reciben sus datos agrupados en `args`. */
 const WRAPPED = new Set(["export_file"]);
@@ -28,7 +28,7 @@ export async function api<T = unknown>(cmd: string, args: object = {}): Promise<
       throw { code: "host", message: "Finance Desk debe abrirse como aplicación de escritorio" };
     }
     if (NATIVE.has(cmd)) return await invoke<T>(cmd, WRAPPED.has(cmd) ? { args } : { ...args });
-    return await invoke<T>("call", { cmd, args });
+    return await invoke<T>(cmd.startsWith("sync_") ? "sync_call" : "call", { cmd, args });
   } catch (e) {
     throw toApiError(e);
   }

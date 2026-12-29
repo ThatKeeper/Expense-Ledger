@@ -38,7 +38,7 @@ export function TransactionDetail({ id, onClose }: { id: string; onClose: () => 
       <Query q={q}>{(t) => (
         <>
           <div className="mb-5 flex items-center gap-3">
-            <Glyph icon={t.category_icon ?? (t.type === "transfer" ? "wallet" : "circle")} color={t.category_color ?? "#7c8aa0"} size={42} />
+            <Glyph icon="auto" name={t.subscription_name ?? t.description} fallback={t.category_icon ?? (t.type === "transfer" ? "wallet" : "circle")} color={t.category_color ?? "#7c8aa0"} size={42} />
             <div className="min-w-0 flex-1">
               <p className="selectable text-base font-semibold break-words">{t.description}</p>
               <p className="flex flex-wrap items-center gap-2 text-soft">{FLOW_LABEL[t.type]} {t.source !== "manual" && <Badge tone="info" icon={linked ? Repeat : undefined}>{SOURCE_LABEL[t.source]}</Badge>} {t.deleted_at && <Badge tone="neg">En la papelera</Badge>}</p>

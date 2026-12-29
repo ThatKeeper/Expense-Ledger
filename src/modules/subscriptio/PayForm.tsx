@@ -39,7 +39,7 @@ function Form({ s, due, accounts, onClose }: { s: Subscription; due?: string; ac
   return (
     <Modal title="Registrar pago" onClose={onClose} onSubmit={form.submit} footer={<><Button onClick={onClose}>Cancelar</Button><Button type="submit" variant="primary" busy={form.busy}>Registrar pago</Button></>}>
       <div className="mb-5 flex items-center gap-3">
-        <Glyph icon={s.icon} color={s.color} size={40} />
+        <Glyph icon={s.icon} name={s.name} fallback="repeat" color={s.color} size={40} />
         <div><p className="font-semibold">{s.name}</p><p className="text-soft">{f.money(s.price_minor, s.currency)}, {frequencyLabel(s).toLowerCase()}</p></div>
       </div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-3.5 max-[560px]:grid-cols-1">

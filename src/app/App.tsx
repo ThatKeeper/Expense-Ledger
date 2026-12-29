@@ -7,6 +7,7 @@ import { api, toApiError } from "@/services/api";
 import { useRun, useSettings } from "@/services/queries";
 import { plural } from "@/utils/labels";
 import { DialogsProvider } from "./DialogsContext";
+import { SyncProvider } from "./SyncContext";
 import { PeriodProvider } from "./PeriodContext";
 
 const OverviewPage = lazy(() => import("@/modules/overview/OverviewPage"));
@@ -51,7 +52,14 @@ export function App() {
   useBackgroundTasks(!!s);
   useEffect(() => {
     if (!s) return;
-    document.documentElement.dataset.theme = s.theme;
+    const root = document.documentElement;
+    root.dataset.motion = s.is_animated ? "on" : "off";
+    if (root.dataset.theme !== s.theme) {
+      // Los colores se funden solo durante el cambio, no en cada interacción.
+      root.classList.add("theme-fade");
+      setTimeout(() => root.classList.remove("theme-fade"), 350);
+    }
+    root.dataset.theme = s.theme;
     document.documentElement.dataset.compact = String(s.is_compact);
   }, [s]);
 
@@ -70,6 +78,7 @@ export function App() {
     <HashRouter>
       <PeriodProvider settings={s}>
         <DialogsProvider>
+          <SyncProvider>
           <AppLayout settings={s}>
             <Suspense fallback={<Loading />}>
               <Routes>
@@ -86,6 +95,7 @@ export function App() {
               </Routes>
             </Suspense>
           </AppLayout>
+          </SyncProvider>
         </DialogsProvider>
       </PeriodProvider>
     </HashRouter>
