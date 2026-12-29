@@ -243,6 +243,22 @@ fn advance(conn: &Connection, s: &Value) -> Result<()> {
     Ok(())
 }
 
+/// Tras combinar datos de dos equipos, el próximo cobro no puede ser uno ya pagado.
+pub(crate) fn skip_paid_cycles(conn: &Connection) -> Result<()> {
+    for s in db::rows(conn, "SELECT * FROM subscriptions", [])? {
+        let (f, anchor) = (frequency_of(&s)?, s["anchor_day"].as_u64().unwrap_or(1) as u32);
+        let first = v::date("next_due_date", field(&s, "next_due_date"))?;
+        let mut d = first;
+        while cycle_taken(conn, field(&s, "id"), d)? {
+            d = f.next(d, anchor);
+        }
+        if d != first {
+            conn.execute("UPDATE subscriptions SET next_due_date = ?2 WHERE id = ?1", params![field(&s, "id"), d.to_string()])?;
+        }
+    }
+    Ok(())
+}
+
 /// Valida el vencimiento y dice si es el próximo por pagar.
 fn check_cycle(conn: &Connection, s: &Value, due: NaiveDate) -> Result<bool> {
     if cycle_taken(conn, field(s, "id"), due)? {

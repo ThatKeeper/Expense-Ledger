@@ -8,7 +8,7 @@ use std::path::Path;
 pub const APPLICATION_ID: i64 = 0x4644_534B;
 
 /// Las migraciones publicadas no se modifican: los cambios se añaden al final.
-const MIGRATIONS: &[&str] = &[include_str!("../migrations/0001_initial.sql")];
+const MIGRATIONS: &[&str] = &[include_str!("../migrations/0001_initial.sql"), include_str!("../migrations/0002_pay_days.sql")];
 
 pub fn schema_version() -> i64 {
     MIGRATIONS.len() as i64

@@ -1,6 +1,6 @@
 //! Capa nativa: ventana, diálogos de archivo, avisos y enlaces. No contiene reglas
 //! financieras; las rutas de archivo siempre proceden de un diálogo del sistema.
-use finance_core::{api::App, backup, notifications, settings, AppError};
+use finance_core::{api::App, backup, notifications, settings, sync::{self, Sync}, AppError};
 use serde_json::{json, Value};
 use std::{path::PathBuf, sync::{Mutex, MutexGuard}};
 use tauri::{AppHandle, Manager, State};
@@ -26,6 +26,36 @@ impl Core {
     }
 }
 
+/// El token de GitHub vive en el Administrador de credenciales de Windows, no en los datos.
+fn vault() -> Res<keyring::Entry> {
+    keyring::Entry::new("Finance Desk", "github-sync").map_err(vault_error)
+}
+fn vault_error(e: keyring::Error) -> AppError {
+    AppError::new("vault", format!("No se pudo usar el almacén de credenciales del sistema: {e}"))
+}
+
+impl sync::Host for Core {
+    fn with(&self, f: &mut dyn FnMut(&mut App) -> Res<()>) -> Res<()> {
+        Core::with(self, f)
+    }
+    fn token(&self) -> Res<Option<String>> {
+        match vault()?.get_password() {
+            Ok(t) => Ok(Some(t)),
+            Err(keyring::Error::NoEntry) => Ok(None),
+            Err(e) => Err(vault_error(e)),
+        }
+    }
+    fn set_token(&self, token: Option<&str>) -> Res<()> {
+        match token {
+            Some(t) => vault()?.set_password(t).map_err(vault_error),
+            None => match vault()?.delete_credential() {
+                Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+                Err(e) => Err(vault_error(e)),
+            },
+        }
+    }
+}
+
 fn native(e: impl std::fmt::Display) -> AppError {
     AppError::new("system", format!("El sistema no pudo completar la operación: {e}"))
 }
@@ -33,6 +63,24 @@ fn native(e: impl std::fmt::Display) -> AppError {
 #[tauri::command(async)]
 fn call(core: State<Core>, cmd: String, args: Value) -> Res {
     core.with(|a| a.call(&cmd, args))
+}
+
+/// Sincronización con el repositorio privado. La red no bloquea el resto de comandos.
+#[tauri::command(async)]
+fn sync_call(core: State<Core>, sync: State<Sync>, cmd: String, args: Value) -> Res {
+    sync.call(&*core, &cmd, args)
+}
+
+/// Abre en el navegador una de las dos páginas de GitHub que hacen falta para conectarse.
+#[tauri::command(async)]
+fn open_github(handle: AppHandle, page: String) -> Res {
+    let url = match page.as_str() {
+        "new_repo" => "https://github.com/new?visibility=private",
+        "token" => "https://github.com/settings/personal-access-tokens/new",
+        _ => return Err(AppError::new("unknown_command", "Página desconocida")),
+    };
+    handle.opener().open_url(url, None::<&str>).map_err(native)?;
+    Ok(json!({}))
 }
 
 /// Genera el archivo y pide dónde guardarlo. Devuelve `null` si se cancela.
@@ -137,12 +185,14 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            let core = app.path().app_data_dir().map_err(native).and_then(|d| App::open(&d));
+            let dir = app.path().app_data_dir();
+            app.manage(Sync::new(dir.as_deref().unwrap_or(std::path::Path::new("."))));
+            let core = dir.map_err(native).and_then(|d| App::open(&d));
             app.manage(Core(Mutex::new(core)));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            call, export_file, import_file, backup_restore_file, backup_choose_dir, backup_reset_dir, open_backup_dir, open_subscription_url, deliver_notifications
+            call, sync_call, open_github, export_file, import_file, backup_restore_file, backup_choose_dir, backup_reset_dir, open_backup_dir, open_subscription_url, deliver_notifications
         ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Finance Desk");

@@ -124,6 +124,53 @@ fn next_semimonthly(d: NaiveDate, anchor: u32) -> NaiveDate {
     add_months(d, 1, first)
 }
 
+/// Qué hacer cuando un día elegido cae en fin de semana.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Weekend {
+    Keep,
+    Before,
+    After,
+}
+
+impl Weekend {
+    pub fn parse(s: &str) -> Result<Self> {
+        Ok(match s {
+            "none" => Self::Keep,
+            "before" => Self::Before,
+            "after" => Self::After,
+            _ => return Err(AppError::invalid("weekend_rule", "La regla de fin de semana no es válida")),
+        })
+    }
+    fn adjust(self, d: NaiveDate) -> NaiveDate {
+        let n = d.weekday().num_days_from_monday() as u64; // sábado = 5, domingo = 6
+        match self {
+            Self::Before if n >= 5 => d - Days::new(n - 4),
+            Self::After if n >= 5 => plus_days(d, 7 - n),
+            _ => d,
+        }
+    }
+}
+
+/// Días del mes escritos como «15,31», ordenados y sin repetir. El 31 significa «último día».
+pub fn parse_days(s: &str) -> Result<Vec<u32>> {
+    let bad = || AppError::invalid("pay_days", "Elige al menos un día del mes, entre 1 y 31");
+    let mut days = s.split(',').map(|x| x.trim().parse::<u32>().ok().filter(|d| (1..=31).contains(d)).ok_or_else(bad)).collect::<Result<Vec<_>>>()?;
+    days.sort_unstable();
+    days.dedup();
+    Ok(days)
+}
+
+/// Primera fecha de cobro posterior a `after`. Parte del mes anterior porque un día 31 en
+/// sábado puede pasar al lunes del mes siguiente.
+pub fn next_pay_day(days: &[u32], weekend: Weekend, after: NaiveDate) -> NaiveDate {
+    let start = month_range(month_range(after).0 - Days::new(1)).0;
+    (0..4)
+        .flat_map(|m| days.iter().map(move |&day| weekend.adjust(add_months(start, m, day))))
+        .filter(|d| *d > after)
+        .min()
+        .unwrap_or(NaiveDate::MAX)
+}
+
 pub fn week_start(d: NaiveDate, sunday: bool) -> NaiveDate {
     let back = if sunday { d.weekday().num_days_from_sunday() } else { d.weekday().num_days_from_monday() };
     d - Days::new(back as u64)

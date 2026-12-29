@@ -99,7 +99,7 @@ impl App {
         }
     }
 
-    fn write<T>(&mut self, f: impl FnOnce(&Connection) -> Result<T>) -> Result<T> {
+    pub(crate) fn write<T>(&mut self, f: impl FnOnce(&Connection) -> Result<T>) -> Result<T> {
         let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let out = f(&tx)?;
         tx.commit()?;
@@ -184,6 +184,16 @@ fn read(c: &Connection, data_dir: &Path, cmd: &str, args: &Value, today: NaiveDa
             "transaction_get" => transactions::get(c, &arg::<Id>(a())?.id)?,
             "trash_list" => list(transactions::trash(c))?,
             "recurring_list" => list(recurring::list(c, today))?,
+            "pay_days_preview" => {
+                #[derive(Deserialize)]
+                #[serde(deny_unknown_fields)]
+                struct A {
+                    pay_days: String,
+                    weekend_rule: String,
+                }
+                let x: A = arg(a())?;
+                json!(recurring::preview(&x.pay_days, &x.weekend_rule, today)?)
+            }
             "subscriptions_list" => list(subscriptions::list(c, today))?,
             "subscription_get" => subscriptions::get(c, &arg::<Id>(a())?.id, today)?,
             "subscriptions_dashboard" => {
@@ -248,8 +258,8 @@ fn write(c: &Connection, cmd: &str, a: Value, today: NaiveDate) -> Result<Value>
         "transaction_duplicate" => arg::<IdDate>(a).and_then(|x| transactions::duplicate(c, &x.id, &x.date)),
         "transaction_restore" => transactions::restore(c, &id(a)?),
         "trash_empty" => transactions::empty_trash(c),
-        "recurring_save" => recurring::save(c, arg(a)?),
-        "recurring_post" => arg::<IdDate>(a).and_then(|x| recurring::post(c, &x.id, &x.date)),
+        "recurring_save" => recurring::save(c, arg(a)?, today),
+        "recurring_post" => recurring::post(c, &arg(a)?),
         "recurring_skip" => arg::<IdDate>(a).and_then(|x| recurring::skip(c, &x.id, &x.date)),
         "recurring_set_paused" => arg::<IdFlag>(a).and_then(|x| recurring::set_paused(c, &x.id, x.value)),
         "recurring_delete" => recurring::delete(c, &id(a)?),

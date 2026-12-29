@@ -20,6 +20,7 @@ pub mod schedule;
 pub mod search;
 pub mod settings;
 pub mod subscriptions;
+pub mod sync;
 pub mod transactions;
 pub mod transfer;
 pub mod validate;

@@ -1,5 +1,5 @@
 //! Movimientos recurrentes del libro (salario, alquiler...), ajenos a las suscripciones.
-use crate::{accounts, categories, db, error::{AppError, Result}, schedule::{Frequency, FREQUENCIES}, transactions::{self, Origin, TxInput}, validate as v};
+use crate::{accounts, categories, db, error::{AppError, Result}, schedule::{self, Frequency, Weekend, FREQUENCIES}, transactions::{self, Origin, TxInput}, validate as v};
 use chrono::{Datelike, NaiveDate};
 use rusqlite::{params, Connection};
 use serde::Deserialize;
@@ -36,10 +36,18 @@ pub struct RuleInput {
     pub interval_count: i64,
     #[serde(default = "month")]
     pub interval_unit: String,
+    /// Días del mes elegidos («15,31»). Si están, sustituyen a la frecuencia.
+    pub pay_days: Option<String>,
+    #[serde(default = "none")]
+    pub weekend_rule: String,
+    /// Con días elegidos puede ir vacía: se calcula la primera a partir de hoy.
     pub next_date: String,
     pub end_date: Option<String>,
     #[serde(default)]
     pub is_auto: bool,
+}
+fn none() -> String {
+    "none".into()
 }
 fn one() -> i64 {
     1
@@ -48,7 +56,25 @@ fn month() -> String {
     "month".into()
 }
 
-pub fn save(conn: &Connection, i: RuleInput) -> Result<Value> {
+/// Próximas fechas de cobro desde `from`, incluida. Alimenta la vista previa del formulario.
+pub fn preview(days: &str, weekend: &str, from: NaiveDate) -> Result<Vec<String>> {
+    let (days, weekend) = (schedule::parse_days(days)?, Weekend::parse(weekend)?);
+    let mut d = from.pred_opt().unwrap_or(from);
+    Ok((0..6).map(|_| { d = schedule::next_pay_day(&days, weekend, d); d.to_string() }).collect())
+}
+
+pub fn save(conn: &Connection, mut i: RuleInput, today: NaiveDate) -> Result<Value> {
+    let weekend = Weekend::parse(&i.weekend_rule)?;
+    let days = i.pay_days.as_deref().filter(|d| !d.is_empty()).map(schedule::parse_days).transpose()?;
+    if let Some(days) = &days {
+        (i.frequency, i.interval_count, i.interval_unit) = ("custom".into(), 1, month());
+        if i.next_date.is_empty() {
+            i.next_date = schedule::next_pay_day(days, weekend, today.pred_opt().unwrap_or(today)).to_string();
+        }
+    } else {
+        i.weekend_rule = none();
+    }
+    let pay_days = days.map(|d| d.iter().map(u32::to_string).collect::<Vec<_>>().join(","));
     v::one_of("type", &i.r#type, &["income", "expense", "transfer"])?;
     v::one_of("frequency", &i.frequency, FREQUENCIES)?;
     Frequency::parse(&i.frequency, i.interval_count, &i.interval_unit)?;
@@ -97,10 +123,11 @@ pub fn save(conn: &Connection, i: RuleInput) -> Result<Value> {
     conn.execute(
         "UPDATE recurring_rules SET type=?2, description=?3, amount_minor=?4, account_id=?5, to_account_id=?6, to_amount_minor=?7,
            category_id=?8, payment_method=?9, notes=?10, frequency=?11, interval_count=?12, interval_unit=?13, anchor_day=?14,
-           next_date=?15, end_date=?16, is_auto=?17, status = CASE status WHEN 'finished' THEN 'active' ELSE status END, updated_at=?18 WHERE id=?1",
+           next_date=?15, end_date=?16, is_auto=?17, status = CASE status WHEN 'finished' THEN 'active' ELSE status END, updated_at=?18,
+           pay_days=?19, weekend_rule=?20 WHERE id=?1",
         params![
             id, i.r#type, description, amount, i.account_id, to, to_amount, category, method, notes, i.frequency,
-            i.interval_count, i.interval_unit, anchor, next.to_string(), end.map(|e| e.to_string()), i.is_auto, db::now()
+            i.interval_count, i.interval_unit, anchor, next.to_string(), end.map(|e| e.to_string()), i.is_auto, db::now(), pay_days, i.weekend_rule
         ],
     )?;
     Ok(json!({ "id": id }))
@@ -110,18 +137,40 @@ pub(crate) fn frequency_of(r: &Value) -> Result<Frequency> {
     Frequency::parse(r["frequency"].as_str().unwrap_or(""), r["interval_count"].as_i64().unwrap_or(1), r["interval_unit"].as_str().unwrap_or("month"))
 }
 
+/// Fecha siguiente de una regla, por días elegidos o por frecuencia.
+pub(crate) fn next_after(r: &Value, d: NaiveDate) -> Result<NaiveDate> {
+    match r["pay_days"].as_str() {
+        Some(days) => Ok(schedule::next_pay_day(&schedule::parse_days(days)?, Weekend::parse(r["weekend_rule"].as_str().unwrap_or("none"))?, d)),
+        None => Ok(frequency_of(r)?.next(d, r["anchor_day"].as_u64().unwrap_or(1) as u32)),
+    }
+}
+
 fn rule(conn: &Connection, id: &str) -> Result<Value> {
     db::one(conn, "Movimiento recurrente", "SELECT * FROM recurring_rules WHERE id = ?1", [id])
 }
 
 fn advance(conn: &Connection, r: &Value) -> Result<()> {
     let d = v::date("next_date", r["next_date"].as_str().unwrap_or(""))?;
-    let next = frequency_of(r)?.next(d, r["anchor_day"].as_u64().unwrap_or(1) as u32).to_string();
+    let next = next_after(r, d)?.to_string();
     let finished = r["end_date"].as_str().is_some_and(|e| next.as_str() > e);
     conn.execute(
         "UPDATE recurring_rules SET next_date = ?2, status = CASE WHEN ?3 THEN 'finished' ELSE status END, updated_at = ?4 WHERE id = ?1",
         params![r["id"].as_str(), next, finished, db::now()],
     )?;
+    Ok(())
+}
+
+/// Tras combinar datos de dos equipos, la próxima fecha no puede ser una ya registrada.
+pub(crate) fn skip_posted(conn: &Connection) -> Result<()> {
+    let taken = |r: &Value| db::count(conn, "SELECT count(*) FROM transactions WHERE recurring_rule_id = ?1 AND recurring_date = ?2", params![r["id"].as_str(), r["next_date"].as_str()]);
+    for mut r in db::rows(conn, "SELECT * FROM recurring_rules WHERE status <> 'finished'", [])? {
+        while r["status"] != "finished" && taken(&r)? > 0 {
+            let at = r["updated_at"].clone();
+            advance(conn, &r)?;
+            conn.execute("UPDATE recurring_rules SET updated_at = ?2 WHERE id = ?1", params![r["id"].as_str(), at.as_str()])?;
+            r = rule(conn, r["id"].as_str().unwrap_or(""))?;
+        }
+    }
     Ok(())
 }
 
@@ -135,23 +184,39 @@ fn expect_occurrence(r: &Value, date: &str) -> Result<()> {
     Ok(())
 }
 
-/// Registra la ocurrencia pendiente. `date` identifica cuál, así un doble clic no la duplica.
-pub fn post(conn: &Connection, id: &str, date: &str) -> Result<Value> {
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PostInput {
+    pub id: String,
+    /// Identifica la ocurrencia, así un doble clic no la duplica.
+    pub date: String,
+    /// Fecha e importe reales cuando no coinciden con lo programado.
+    pub actual_date: Option<String>,
+    pub amount_minor: Option<i64>,
+}
+
+/// Registra la ocurrencia pendiente.
+pub fn post(conn: &Connection, i: &PostInput) -> Result<Value> {
+    let (id, date) = (i.id.as_str(), i.date.as_str());
     let r = rule(conn, id)?;
     expect_occurrence(&r, date)?;
+    let actual = v::opt_date("actual_date", &i.actual_date)?.map_or_else(|| date.to_string(), |d| d.to_string());
+    let amount = i.amount_minor.map(|a| v::amount("amount_minor", a)).transpose()?;
+    // Un importe distinto invalida el recibido que se había previsto: se vuelve a convertir.
+    let to_amount = if amount.is_some() && amount != r["amount_minor"].as_i64() { None } else { r["to_amount_minor"].as_i64() };
     let s = |k: &str| r[k].as_str().map(str::to_string);
     let tx = TxInput {
         id: None,
         r#type: s("type").unwrap_or_default(),
         description: s("description").unwrap_or_default(),
-        amount_minor: r["amount_minor"].as_i64().unwrap_or(0),
+        amount_minor: amount.or(r["amount_minor"].as_i64()).unwrap_or(0),
         currency: None,
         account_amount_minor: None,
         account_id: s("account_id").unwrap_or_default(),
         to_account_id: s("to_account_id"),
-        to_amount_minor: r["to_amount_minor"].as_i64(),
+        to_amount_minor: to_amount,
         category_id: s("category_id"),
-        date: date.to_string(),
+        date: actual,
         payment_method: s("payment_method"),
         notes: s("notes"),
     };
@@ -199,7 +264,7 @@ pub fn run_due(conn: &Connection, today: NaiveDate) -> Result<Value> {
             if r["status"] != "active" || date > today.to_string() {
                 break;
             }
-            match post(conn, &id, &date) {
+            match post(conn, &PostInput { id: id.clone(), date: date.clone(), actual_date: None, amount_minor: None }) {
                 Ok(_) => posted += 1,
                 Err(e) => {
                     failed.push(json!({ "description": r["description"], "message": e.message }));

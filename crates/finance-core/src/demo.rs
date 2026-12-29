@@ -139,7 +139,7 @@ fn fill(conn: &Connection, today: NaiveDate) -> Result<()> {
         }
     }
     recurring::save(conn, from_value(json!({ "type": "income", "description": "Salario mensual", "amount_minor": 6_800_000, "account_id": bank, "category_id": "cat-salario", "frequency": "monthly",
-        "next_date": schedule::add_months(month(0), 1, 1).to_string() }))?)?;
+        "next_date": schedule::add_months(month(0), 1, 1).to_string() }))?, today)?;
     calendar::save_event(conn, from_value(json!({ "title": "Renovar seguro del vehículo", "date": schedule::plus_days(today, 12).to_string(), "amount_minor": 1_450_000, "currency": "DOP" }))?)?;
     Ok(())
 }

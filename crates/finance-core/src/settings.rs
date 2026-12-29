@@ -35,6 +35,8 @@ pub struct Settings {
     pub default_period: String,
     pub default_account_id: Option<String>,
     pub is_compact: bool,
+    /// Animaciones de la interfaz; el ajuste del sistema para reducir movimiento manda siempre.
+    pub is_animated: bool,
     pub is_sidebar_collapsed: bool,
     pub backup_dir: Option<String>,
     pub notifications: NotificationPrefs,
@@ -52,6 +54,7 @@ impl Default for Settings {
             default_period: "month".into(),
             default_account_id: None,
             is_compact: false,
+            is_animated: true,
             is_sidebar_collapsed: false,
             backup_dir: None,
             notifications: NotificationPrefs::default(),

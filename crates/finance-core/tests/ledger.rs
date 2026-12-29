@@ -275,3 +275,29 @@ fn secondary_currency_total_is_optional_and_reports_missing_rates() {
     t.ok("settings_update", json!({ "secondary_currency": null }));
     assert!(bal(&mut t)["secondary"].is_null());
 }
+
+#[test]
+fn salary_falls_on_the_chosen_days() {
+    let mut t = T::new();
+    let a = t.account("Banco", "DOP", 0);
+    let prev = |t: &mut T, d: &str, w: &str| t.ok("pay_days_preview", json!({ "pay_days": d, "weekend_rule": w }));
+    // Hoy es domingo 15 de marzo de 2026; el 31 es siempre el último día del mes.
+    assert_eq!(prev(&mut t, "31,15", "none"), json!(["2026-03-15", "2026-03-31", "2026-04-15", "2026-04-30", "2026-05-15", "2026-05-31"]));
+    assert_eq!(prev(&mut t, "15,31", "before"), json!(["2026-03-31", "2026-04-15", "2026-04-30", "2026-05-15", "2026-05-29", "2026-06-15"]));
+    // El 31 de mayo es domingo: con «día hábil siguiente» se cobra en junio.
+    assert_eq!(prev(&mut t, "31", "after"), json!(["2026-03-31", "2026-04-30", "2026-06-01", "2026-06-30", "2026-07-31", "2026-08-31"]));
+    for bad in ["", "0", "32", "15,,30", "quince"] {
+        assert_eq!(t.err("pay_days_preview", json!({ "pay_days": bad, "weekend_rule": "none" })).field, Some("pay_days"));
+    }
+    let base = json!({ "type": "income", "description": "Salario", "amount_minor": 1_000, "account_id": a, "category_id": "cat-salario", "frequency": "", "pay_days": "30,15,15", "weekend_rule": "before", "next_date": "" });
+    let r = id(t.ok("recurring_save", base));
+    let rule = |t: &mut T| t.ok("recurring_list", json!({}))[0].clone();
+    assert_eq!((rule(&mut t)["pay_days"].clone(), rule(&mut t)["next_date"].clone()), (json!("15,30"), json!("2026-03-30")));
+    let cal = t.ok("calendar", json!({ "from": "2026-03-01", "to": "2026-05-31" }));
+    let days: Vec<&str> = cal.as_array().unwrap().iter().map(|i| i["date"].as_str().unwrap()).collect();
+    assert_eq!(days, ["2026-03-30", "2026-04-15", "2026-04-30", "2026-05-15", "2026-05-29"]);
+    // Este mes llegó antes y con otro importe: la regla sigue su calendario.
+    t.ok("recurring_post", json!({ "id": r, "date": "2026-03-30", "actual_date": "2026-03-14", "amount_minor": 1_250 }));
+    assert_eq!((t.balance(&a), rule(&mut t)["next_date"].clone()), (1_250, json!("2026-04-15")));
+    assert_eq!(t.ok("transactions_list", json!({}))["items"][0]["date"], "2026-03-14");
+}

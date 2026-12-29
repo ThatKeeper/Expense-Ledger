@@ -1,5 +1,5 @@
 //! Calendario financiero combinado y eventos manuales.
-use crate::{currencies, db, error::{AppError, Result}, recurring::frequency_of, subscriptions::field, validate as v};
+use crate::{currencies, db, error::{AppError, Result}, recurring::{self, frequency_of}, subscriptions::field, validate as v};
 use chrono::NaiveDate;
 use rusqlite::{params, Connection};
 use serde::Deserialize;
@@ -49,20 +49,20 @@ pub fn range(conn: &Connection, from: NaiveDate, to: NaiveDate, today: NaiveDate
     }
     for r in db::rows(
         conn,
-        "SELECT r.*, a.currency FROM recurring_rules r JOIN accounts a ON a.id = r.account_id WHERE r.status = 'active' AND r.next_date <= ?1",
+        "SELECT r.*, a.currency, c.icon AS category_icon, c.color AS category_color FROM recurring_rules r JOIN accounts a ON a.id = r.account_id
+         LEFT JOIN categories c ON c.id = r.category_id WHERE r.status = 'active' AND r.next_date <= ?1",
         [&t],
     )? {
-        let (freq, anchor) = (frequency_of(&r)?, r["anchor_day"].as_u64().unwrap_or(1) as u32);
         let mut d = v::date("next_date", field(&r, "next_date"))?;
         let mut first = true;
         while d <= to && r["end_date"].as_str().is_none_or(|e| d.to_string().as_str() <= e) {
             if d >= from {
                 let status = if d < today { "overdue" } else if d == today { "pending" } else { "upcoming" };
                 out.push(json!({ "date": d.to_string(), "kind": "recurring", "status": status, "title": r["description"], "amount_minor": r["amount_minor"],
-                    "currency": r["currency"], "ref_id": r["id"], "flow": r["type"], "is_actionable": first }));
+                    "currency": r["currency"], "ref_id": r["id"], "flow": r["type"], "icon": r["category_icon"], "color": r["category_color"], "is_actionable": first }));
             }
             first = false;
-            d = freq.next(d, anchor);
+            d = recurring::next_after(&r, d)?;
         }
     }
     for g in crate::savings::list(conn)? {
